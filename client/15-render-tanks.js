@@ -223,6 +223,9 @@
             color: color,
             d: (tank.sides !== 8 && tank.sides !== 4 && tank.sides !== 0) ? Math.PI / tank.sides : 0
           });
+          if(tank.skin && !tank.star && (tank.sides === 0 || tank.sides >= 3)) {
+            render.drawSkin(tank)
+          }
         }
         for(let i=0,l=e.length;i<l;i++) {
           let element = e[i]

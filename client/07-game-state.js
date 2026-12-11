@@ -125,7 +125,11 @@
               'createAccount': SCODE_createAccount,
               SCODE_createAccount: 'createAccount',
               'editTank': SCODE_editTank,
-              SCODE_editTank: 'editTank'
+              SCODE_editTank: 'editTank',
+              'upgradeAbility': SCODE_upgradeAbility,
+              SCODE_upgradeAbility: 'upgradeAbility',
+              'useAbility': SCODE_useAbility,
+              SCODE_useAbility: 'useAbility'
             }
           }
           return
@@ -164,6 +168,8 @@
             login: 16,
             createAccount: 17,
             editTank: 18,
+            upgradeAbility: 19,
+            useAbility: 20,
           }
         }
         for(let p in k.send) {
@@ -395,6 +401,9 @@
           tank.name = arr.name
           tank.accountName = arr.accountName
           tank.staff = arr.staff
+          tank.skin = arr.skin
+          tank.passiveAbility = arr.passiveAbility
+          tank.activeAbility = arr.activeAbility
           tank.maxHealth = arr.maxHealth
           let s = true
           if(tank.radiant !== arr.radiant || tank.team !== arr.team) {
@@ -475,6 +484,7 @@
           bullet = {
             id: id * 1,
             lt: now,
+            born: render.now,
             span: game.packetSpan || 33,
             type: 0,
             x: object.x,

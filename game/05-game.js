@@ -32,7 +32,9 @@
           captcha: 15,
           login: 16,
           createAccount: 17,
-          editTank: 18
+          editTank: 18,
+          upgradeAbility: 19,
+          useAbility: 20
         }
       }
       for(let p in k.send) {

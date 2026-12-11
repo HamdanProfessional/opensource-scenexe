@@ -12,6 +12,7 @@
             bullet.yv *= dimension.power97
           }
         }
+        if(tank.passiveAbility) { abilities.bullet(bullet, tank) }
         dimension.collideMatrix(bullet)
         let object = bullet.collideObject = bullet.collideObject || {}
         object.x = bullet.x

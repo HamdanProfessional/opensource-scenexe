@@ -92,6 +92,7 @@
               }
               let dim = dimension.dims[data[1][1]]
               if(!dim) { return }
+              ws.data.skin = Array.isArray(data[1][2]) && typeof data[1][2][0] === 'string' ? data[1][2] : false
               let role = args.standalone ? 'owner' : data[1][4] && data[1][4].role
               ws.data.role = commands.roles.indexOf(role) > 0 ? role : 'player'
               ws.sendPacket('flag', ['staff', commands.level(ws.data.role) >= commands.level('admin')])
@@ -355,6 +356,10 @@
                 }
               }
             }
+          } else if(type === 'upgradeAbility') {
+            if(ws.data.tank) { abilities.choose(ws.data.tank, data[1]) }
+          } else if(type === 'useAbility') {
+            if(ws.data.tank) { abilities.use(ws.data.tank, _performance.now()) }
           } else if(type === 'editTank') {
             let t = ws.data.tank
             if(t && t.dim && t.dim.applyEdit) {

@@ -59,6 +59,7 @@
         ['Display', [
           ['chat', 'Show Chat (B)', 'check', () => !!render.chat, v => { render.chat = v; chat.style.visibility = v ? 'visible' : 'hidden' }, true],
           ['bulletBars', 'Bullet Health Bars (N)', 'check', () => !!game.showBulletHealthBars, v => { game.showBulletHealthBars = v }, false],
+          ['skins', 'Show Player-Made Skins', 'check', () => render.showSkins, v => { render.showSkins = v }, true],
           ['minimap', 'Show Minimap', 'check', () => mapCanvas.style.display !== 'none', v => { mapCanvas.style.display = v ? '' : 'none' }, true],
           ['leaderboard', 'Show Leaderboard', 'check', () => leaderboard.style.display !== 'none', v => { leaderboard.style.display = v ? '' : 'none' }, true]
         ]]

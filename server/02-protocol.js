@@ -53,6 +53,8 @@ const game = {
         login: 16,
         createAccount: 17,
         editTank: 18,
+        upgradeAbility: 19,
+        useAbility: 20,
       })
     }
   })()

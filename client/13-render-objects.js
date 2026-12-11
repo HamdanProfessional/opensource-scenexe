@@ -81,6 +81,8 @@
         bullet.stealthShown = Math.max(0, Math.min(1, alpha))
       },
       bulletAlpha: function(bullet) {
+        let tank = bullet.parent, me = gameData.me
+        if(tank && tank.passiveAbility === 'ghost' && tank !== me && !(tank.team && me && tank.team === me.team)) { return 0.25 }
         if(!bullet.stealthRates) { return 1 }
         return bullet.parent === gameData.me ? Math.max(bullet.stealthShown, render.selfStealthFloor) : bullet.stealthShown
       },
@@ -119,6 +121,9 @@
           let barrel = tank._barrels[bullet.barrelId]
           if(barrel) {
             bullet.size = tank.size * barrel.barrel.relativeSize
+            if(barrel.barrel.type === 1 && tank.passiveAbility === 'growth') {
+              bullet.size *= 1 + 0.6 * Math.min((render.now - bullet.born) / 3000, 1)
+            }
           } else {
             let shot = render.codeShot(tank, bullet.barrelId)
             if(shot) { bullet.size = tank.size * shot.size }

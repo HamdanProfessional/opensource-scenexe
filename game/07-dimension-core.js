@@ -186,7 +186,9 @@
         weapon: options.tank.weapon,
         body: options.tank.body,
         passive: options.tank.passive,
-        physics: options.tank.physics
+        physics: options.tank.physics,
+        passiveAbility: options.tank.passiveAbility,
+        activeAbility: options.tank.activeAbility
       }
       if(options.tank.team) {
         options.tank.ws.data.lastTeam = options.tank.team

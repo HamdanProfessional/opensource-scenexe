@@ -179,6 +179,7 @@
         _tank.size = 19
         _tank.color = color
         _tank.d = (render.now / 3000) % (2 * Math.PI)
+        _tank.skin = data.skin
         const level = radiantLevel(entry)
         if(data && (!renderHideNames || admin)) {
           if(level) {

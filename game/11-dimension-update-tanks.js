@@ -153,6 +153,7 @@
           tank.yv = tank.yv * p + dimension.tickMultiplier * tank.input.movement[1] * speed
         }
         arrasPhysics.updateStealth(tank)
+        if(tank.cloakTime) { abilities.cloak(tank, now) }
         if(options.recordDirection) {
           tank._d.push((Math.round(tank.d / Math.PI * 1000) % 2000 + 2000) % 2000)
         }

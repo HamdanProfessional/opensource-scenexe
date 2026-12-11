@@ -72,7 +72,7 @@
                 disconnectText.style.color = 'rgb(255, 0, 0)'
                 page.setOverlay(0)
               }
-              gameSend(gameCurrentServer.ws, ['joinGame', [uv, s, arrasMode.active ? 'arras' : '']])
+              gameSend(gameCurrentServer.ws, ['joinGame', [uv, s, arrasMode.active ? 'arras' : '', skinMenu.chosen()]])
             }
           }
         }, 500)

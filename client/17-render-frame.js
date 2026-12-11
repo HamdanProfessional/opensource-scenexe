@@ -254,6 +254,7 @@
           } else if(page.currentBodyUpgrades) {
             page.currentBodyUpgrades.remove()
           }
+          abilityMenu.update(gameData.me)
           let unusedUpgrades = gameData.me.level - upgrades - 1
           let max = 120 - upgrades
           let _b = tankData.bodies[gameData.me.body]

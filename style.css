@@ -1382,25 +1382,37 @@ button {
   transform: translate(6px, 229px);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), inset 0 3px 0 rgba(255, 255, 255, 0.15);
 }
-#githubButton {
+#githubButton, #skinsButton {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, 293px);
+  transform: translate(calc(-100% - 6px), 293px);
   box-sizing: border-box;
-  width: 412px;
-  max-width: calc(100vw - 32px);
+  width: calc(min(412px, 100vw - 32px) / 2 - 6px);
   font-size: 20px;
   padding: 6px 0;
   text-align: center;
+  white-space: nowrap;
   background: #24292f;
 }
 #githubButton:hover {
-  transform: translate(-50%, 290px);
+  transform: translate(calc(-100% - 6px), 290px);
   filter: brightness(1.25);
 }
 #githubButton:active {
-  transform: translate(-50%, 297px);
+  transform: translate(calc(-100% - 6px), 297px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), inset 0 3px 0 rgba(255, 255, 255, 0.15);
+}
+#skinsButton {
+  transform: translate(6px, 293px);
+  background: #8c5bd6;
+}
+#skinsButton:hover {
+  transform: translate(6px, 290px);
+  filter: brightness(1.15);
+}
+#skinsButton:active {
+  transform: translate(6px, 297px);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), inset 0 3px 0 rgba(255, 255, 255, 0.15);
 }
 #serverSelectTitle {
@@ -2344,4 +2356,273 @@ button {
   gap: 12px;
   padding-top: 16px;
   border-top: 1px solid #ddd;
+}
+#skinMenu {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 700px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  padding: 16px 28px 20px;
+  background: rgba(50, 50, 50, 0.97);
+  border: 3px solid #000;
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px #444;
+  color: #fff;
+  font-family: Roboto, Ubuntu, sans-serif;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+#skinMenu.open {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+#skTitle {
+  flex: none;
+  padding: 10px 0 12px;
+  border-bottom: 1px solid #ddd;
+  font-size: 30px;
+  font-weight: 900;
+  text-align: center;
+}
+#skPick, #skEdit {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#skEdit, #skinMenu.editing #skPick {
+  display: none;
+}
+#skinMenu.editing #skEdit {
+  display: flex;
+}
+#skList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  overflow-y: auto;
+}
+.skTile {
+  width: 100px;
+  padding: 6px 0 8px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  color: #fff;
+  background: #2e2e2e;
+  border: 3px solid #000;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.skTile:hover {
+  background: #3d3d3d;
+}
+.skTile.chosen {
+  border-color: #6fe39a;
+}
+.skTile canvas {
+  display: block;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 4px;
+}
+.skNote {
+  flex: none;
+  min-height: 20px;
+  margin: 12px 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+  text-align: center;
+}
+.skNote.skBad {
+  color: #ff8a8a;
+}
+.skButtons {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #ddd;
+}
+.skButtons .csBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#skWork {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+#skGrid {
+  width: 384px;
+  max-width: 100%;
+  border: 3px solid #000;
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+}
+#skTools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 200px;
+}
+#skPreview {
+  width: 200px;
+  height: 100px;
+  background: #cdcdcd;
+  border: 3px solid #000;
+  border-radius: 6px;
+  box-sizing: content-box;
+  margin-left: -3px;
+}
+.skRow {
+  display: flex;
+  gap: 8px;
+}
+.skTool {
+  flex: 1;
+  padding: 5px 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+  background: #2e2e2e;
+  border: 3px solid #000;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.skTool.on {
+  background: #2fa65a;
+}
+#skColor {
+  width: 56px;
+  height: 30px;
+  padding: 0;
+  background: #161616;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.skSwatch {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 3px solid #000;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.skSwatch.on {
+  border-color: #fff;
+}
+.skSwatch[data-color="-1"] {
+  background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)), #00b0e1;
+}
+.skSwatch[data-color="-2"] {
+  background: linear-gradient(rgba(0, 0, 0, 0.27), rgba(0, 0, 0, 0.27)), #00b0e1;
+}
+#skUsed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 104px;
+  overflow-y: auto;
+}
+#skUsed .skSwatch {
+  width: 22px;
+  height: 22px;
+  border-width: 2px;
+}
+#skSize {
+  flex: 1;
+  height: 30px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 15px;
+  color: #fff;
+  background: #161616;
+  border: none;
+  border-radius: 6px;
+  outline: none;
+}
+.abilityUpgrades {
+  position: absolute;
+  top: -260px;
+  left: 50%;
+  height: 220px;
+  transform: translateX(-50%);
+  transition: top 0.6s cubic-bezier(0, 0, 0.3, 1);
+}
+.abilityTitle, .abilityInfo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.abilityTitle {
+  top: 0;
+  font-size: 22px;
+}
+.abilityInfo {
+  top: 186px;
+  font-size: 18px;
+}
+#abilityButton {
+  position: absolute;
+  display: none;
+  left: calc(50% + 232px);
+  bottom: 8px;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  background: rgb(118, 140, 252);
+  border: 5px solid #000;
+  border-radius: 10px;
+  cursor: pointer;
+}
+#abilityButton canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.abilityShade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+.abilityKey {
+  position: absolute;
+  left: 5px;
+  top: 0;
+  font-size: 15px;
+}
+.abilityTime {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
 }

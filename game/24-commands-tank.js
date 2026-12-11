@@ -253,6 +253,11 @@
           commands.kick(data[0], tank, ws, data[1])
         }]
       ],
+      removeskin: [
+        [['targets'], function(data, tank, ws) {
+          commands.removeSkin(data[0], tank, ws)
+        }]
+      ],
       ban: [
         [['targets', '?'], function(data, tank, ws) {
           commands.ban(data[0], tank, ws, data[1])

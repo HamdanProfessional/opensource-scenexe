@@ -9,7 +9,7 @@ const mscript = function(s) {
     if(i >= 0 || i <= 0) { continue }
     s = s.replaceAll(`SCODE_${p}`, game.codes.send[p])
   }
-  return `!function(){${s.replace('JSON_tankData', JSON_tankData).replace('JSON_achievements', () => JSON_achievements)}}();`
+  return `!function(){${s.replace('JSON_tankData', JSON_tankData).replace('JSON_achievements', () => JSON_achievements).replace('JSON_skins', () => JSON_skins).replace('JSON_abilities', () => JSON_abilities)}}();`
 }
 
 const mhtml = function(s) {
@@ -22,6 +22,8 @@ const mhtml = function(s) {
 const JSON_tankData = JSON.stringify(tankData)
 const tankCodes = require('./shared/tank-code.js').folder('./tankData/codes')
 const JSON_achievements = JSON.stringify(require('./shared/achievements.js'))
+const JSON_skins = JSON.stringify(skins.builtIn)
+const JSON_abilities = JSON.stringify(abilities)
 
 const clientSource = function() { return require('./lib/parts.js').join(require('path').join(__dirname, 'client')) }
 

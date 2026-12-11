@@ -61,6 +61,9 @@
           arr.accountName = tank[6] || false
           arr.maxHealth = tank[7] || 0
           arr.staff = tank[8] ? true : false
+          arr.skin = tank[9] || ''
+          arr.passiveAbility = tank[10] || ''
+          arr.activeAbility = tank[11] || ''
         }
         return updated
       }, chatMessages: function(chatMessages) {

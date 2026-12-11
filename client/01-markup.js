@@ -121,6 +121,7 @@
       <div style="line-height: 140%;">(Y) Weapon Tree - shows every weapon upgrade path</div>
       <div style="line-height: 140%;">(U) Body Tree - shows every body upgrade path</div>
       <div style="line-height: 140%;">(T) Quick Chat - send saved messages</div>
+      <div style="line-height: 140%;">(F) Ability - uses your active ability</div>
       <hr>
       <div style="line-height: 140%;" class="radiantColor">Controls</div>
       <div style="line-height: 140%;">Use the WASD keys or the arrow keys to move, and use the mouse to aim.</div>
@@ -138,6 +139,7 @@
       <div style="line-height: 140%;">Your weapon upgrade has barrels and turrets.</div>
       <div style="line-height: 140%;">Your body upgrade lets you move faster, have more health, damage enemies close to you, heal friends, and more.</div>
       <div style="line-height: 140%;">You can choose starter upgrades at level 1, and can upgrade further at level 15, 30, and 45.</div>
+      <div style="line-height: 140%;">At level 20 you pick a passive ability, and at level 40 an active ability you use with F.</div>
       <hr>
       <div style="line-height: 140%;" class="radiantColor">Tanks</div>
       <div style="line-height: 140%;">Every player controls a tank.</div>

@@ -484,12 +484,20 @@
     staff: function(tank) {
       return tank.ws && tank.ws.data && tank.ws.data.isPlayer && commands.level(tank.ws.data.role) >= commands.level('admin') ? 1 : 0
     },
+    sendSkin: function(ws, tank) {
+      if(!tank.skinData || !ws || !ws.sendPacket) { return }
+      if(!ws.skinsSent) { ws.skinsSent = new Set() }
+      if(ws.skinsSent.has(tank.skin)) { return }
+      ws.skinsSent.add(tank.skin)
+      ws.sendPacket('flag', ['skin', tank.skin, tank.skinData])
+    },
     gameStart: function(options) {
       options.tank.net = false
       let dim = options.dim
       let tanks = []
       for(let i=dim.tanks.length-1;i>=0;i--) {
         let tank = dim.tanks[i]
+        packer.sendSkin(options.tank.ws, tank)
         tanks.push([
           tank.id,
           tank.name,
@@ -499,7 +507,10 @@
           tank.body,
           tank.ws ? (tank.ws.accountNameParsed || false) : false,
           Math.round(tank.maxHealth) || 0,
-          packer.staff(tank)
+          packer.staff(tank),
+          tank.skin || '',
+          tank.passiveAbility || '',
+          tank.activeAbility || ''
         ])
       }
       let objects = dimension.leaderboard(dim)
@@ -693,6 +704,7 @@
         let data = [1]
         for(let i in options.dim.updatedTanks) {
           let tank = options.dim.updatedTanks[i]
+          packer.sendSkin(options.tank.ws, tank)
           let arr = [
             tank.id,
             tank.name,
@@ -702,7 +714,10 @@
             tank.body,
             tank.ws ? (tank.ws ? tank.ws.accountNameParsed || false : false) : false,
             Math.round(tank.maxHealth) || 0,
-            packer.staff(tank)
+            packer.staff(tank),
+            tank.skin || '',
+            tank.passiveAbility || '',
+            tank.activeAbility || ''
           ]
           data.push(arr)
         }

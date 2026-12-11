@@ -10,6 +10,7 @@
       kick:            ['mod',    'Moderation', '/kick <player> [reason]',         'Disconnects a player. They can join again.'],
       mute:            ['mod',    'Moderation', '/mute <player> [time] [reason]',  'Stops a player from chatting, e.g. /mute bob 30m spam. Default 10m, perm for forever.'],
       unmute:          ['mod',    'Moderation', '/unmute <player or name>',        'Lets a muted player chat again.'],
+      removeskin:      ['mod',    'Moderation', '/removeskin <player>',            'Takes away a player\'s skin until they reload the game.'],
       mutes:           ['mod',    'Moderation', '/mutes',                          'Lists muted players.'],
       whois:           ['mod',    'Moderation', '/whois <player>',                 'Account, time in game and shared-network connections.'],
       perf:            ['mod',    'Moderation', '/perf',                           'Tick times, bullets, CPU and memory.'],
@@ -124,6 +125,19 @@
         commands.toServer(ws, 'kick', [t.ws.data.uid, ws.data.uid, reason])
       }
       ws.sendPacket('announcement', `Kicked ${list.length} player${list.length > 1 ? 's' : ''}.`)
+    },
+    removeSkin: function(targets, tank, ws) {
+      let list = commands.players(targets, tank).filter(function(t) { return t.skin })
+      if(!list.length) { return ws.sendPacket('announcement', 'No skins to remove there.') }
+      for(let t of list) {
+        t.skin = ''
+        t.skinData = null
+        t.ws.data.skin = false
+        t.dim.updatedTanks[t.id] = t
+        t.ws.sendPacket('announcement', 'A moderator removed your skin.')
+        if(commands.hosted()) { args.parentPort.postMessage(['removeSkin', [t.ws.data.uid, ws.data.uid]]) }
+      }
+      ws.sendPacket('announcement', `Removed ${list.length} skin${list.length > 1 ? 's' : ''}.`)
     },
     ban: function(targets, tank, ws, text) {
       let list = commands.players(targets, tank), split = commands.splitReason(text, ws)

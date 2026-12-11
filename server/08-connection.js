@@ -116,15 +116,16 @@ server.on("connection", (ws, request) => {
       ws.data.commands = { role: commandData.role(ws.accountName || accountName) }
       let shownName = words.cleanName(String((tank ? tank[0].name : name) || '')).name
       let where = discordBot.clean(fsocket.dim ? fsocket.dim[1][1] : dim, 50)
+      let skin = ws.data.skin ? [ws.data.skin.key, ws.data.skin.skin] : []
       if(!ws.data.joinedAt) { ws.data.joinedAt = Date.now() }
       discordBot.send('gameLogs', tank ? `${discordBot.player(ws, shownName)} went to *${where}*` : `${discordBot.player(ws, shownName)} joined *${where}*`)
       if(tank) {
         ws.data.name = fsocket.tankName = tank[0].name
-        fsocket.send(pack([game.codes.send.joinGame, [name, dim, [], tank, ws.data.commands, joinMode]]))
+        fsocket.send(pack([game.codes.send.joinGame, [name, dim, skin, tank, ws.data.commands, joinMode]]))
       } else {
         ws.data.name = shownName
         fsocket.tankName = name
-        fsocket.send(pack([game.codes.send.joinGame, [name, dim, [], [false, ws.data.respawnScore], ws.data.commands, joinMode]]))
+        fsocket.send(pack([game.codes.send.joinGame, [name, dim, skin, [false, ws.data.respawnScore], ws.data.commands, joinMode]]))
       }
     })
     ws.fsocket.addEventListener('message', function(e) {
@@ -200,6 +201,7 @@ server.on("connection", (ws, request) => {
       } else if(type === 'joinGame') {
         let dim = data[1][1]
         let joinMode = data[1][2] === 'arras' ? 'arras' : ''
+        ws.data.skin = skins.read(data[1][3])
         for(let q in workers) {
           let w = workers[q]
           if(dim in w.dims) {

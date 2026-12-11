@@ -28,7 +28,11 @@ const anticheat = (function() {
     login: [2, 6],
     createAccount: [1, 4],
     editTank: [30, 90],
+    upgradeAbility: [10, 30],
+    useAbility: [10, 30],
   }
+
+  const bigPackets = { editTank: Infinity, joinGame: 8192 }
 
   const isString = function(value, max) {
     return typeof value === 'string' && value.length <= max
@@ -44,7 +48,7 @@ const anticheat = (function() {
   }
 
   const shapes = {
-    joinGame: v => Array.isArray(v) && v.length <= 3 && isString(v[0], 100) && isString(v[1], 60) && (v[2] == null || isString(v[2], 20)),
+    joinGame: v => Array.isArray(v) && v.length <= 4 && isString(v[0], 100) && isString(v[1], 60) && (v[2] == null || isString(v[2], 20)) && (v[3] == null || isString(v[3], 20) || Array.isArray(v[3])),
     chat: v => isString(v, 2000),
     typing: v => typeof v === 'boolean',
     passive: v => typeof v === 'boolean',
@@ -62,6 +66,8 @@ const anticheat = (function() {
     login: v => Array.isArray(v) && v.length === 2 && isString(v[0], 100) && isString(v[1], 200),
     createAccount: v => Array.isArray(v) && v.length === 2 && isString(v[0], 100) && isString(v[1], 200),
     editTank: v => isPlainObject(v),
+    upgradeAbility: v => isString(v, 30),
+    useAbility: v => v == null,
   }
 
   const kicks = {}
@@ -203,7 +209,7 @@ const anticheat = (function() {
         strike(ws, 10, 'unknown packet type')
         return false
       }
-      if(size > settings.maxPacketBytes || (type !== 'editTank' && size > 4096)) {
+      if(size > settings.maxPacketBytes || size > (bigPackets[type] || 4096)) {
         strike(ws, 10, 'oversized ' + type)
         return false
       }

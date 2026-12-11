@@ -70,7 +70,12 @@ let staffAction = function(type, a, notify) {
   let because = function(reason) {
     return reason ? ': ' + discordBot.code(reason) : ''
   }
-  if(type === 'kick') {
+  if(type === 'removeSkin') {
+    let c = uids[a[0]]
+    if(!c) { return }
+    c.data.skin = false
+    discordBot.send('gameLogs', `${discordBot.player(c)} had their skin removed by ${discordBot.clean(actor(a[1]), 60)}`)
+  } else if(type === 'kick') {
     let c = uids[a[0]]
     if(!c) { return reply(a[1], 'That player already left.') }
     let reason = tidy(a[2], 200)
@@ -414,7 +419,7 @@ const create = function(type, port, replace) {
       w.info = message[2] || {}
     } else if(message[0] === 'restart') {
       w.restart(true)
-    } else if(['kick', 'ban', 'unban', 'bans', 'mute', 'unmute', 'mutes', 'whois', 'report', 'setRole', 'perf'].indexOf(message[0]) >= 0) {
+    } else if(['kick', 'ban', 'unban', 'bans', 'mute', 'unmute', 'mutes', 'whois', 'report', 'setRole', 'perf', 'removeSkin'].indexOf(message[0]) >= 0) {
       staffAction(message[0], message[1])
     } else if(message[0] === 'antilag') {
       discordBot.send('gameStatus', discordBot.clean(message[1], 600))

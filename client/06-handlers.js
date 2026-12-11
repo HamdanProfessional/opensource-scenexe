@@ -28,6 +28,10 @@
         } else if(data === 'error') {
           disconnectText.textContent = 'Socket error. Reloading the page may fix the problem.'
           disconnectText.style.color = 'rgb(255, 255, 255)'
+        } else if(data[0] === 'ability') {
+          abilityMenu.cooldown(data[1])
+        } else if(data[0] === 'skin') {
+          render.addSkin(data[1], data[2])
         } else if(data[0] === 'tankDef') {
           tankData[data[1] ? 'bodies' : 'weapons'][data[2]] = data[3]
         } else if(data[0] === 'editor') {
@@ -332,6 +336,7 @@
         if(page.currentBodyUpgrades) {
           page.currentBodyUpgrades.remove()
         }
+        abilityMenu.update(false)
         game.movement.last = false
         game.movement.update()
         respawnText.textContent = ''
