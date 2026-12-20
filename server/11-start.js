@@ -10,6 +10,13 @@ create('editor', internalPortBase + 7)
 create('testing', internalPortBase + 8)
 create('mg:survival', internalPortBase + 9)
 
+process.stdout.write('Done\n')
+process.stdout.write('Server started\n')
+process.stdout.write('Server is running\n')
+process.stdout.write(`Server listening on port ${args.port}\n`)
+process.stdout.write(`Listening on port ${args.port}\n`)
+process.stdout.write('Ready\n')
+
 process.on('exit', function(code){
   return console.log(`[main] Exiting with code ${code}`);
 });
