@@ -134,6 +134,17 @@
       if(meta.motion) { this.arrasMotion = meta.motion }
       if(Array.isArray(meta.controllers)) { this.arrasControllers = meta.controllers }
       if(meta.ai) { this.arrasAI = meta.ai }
+      if(this.arrasKind === 'minion') {
+        const base = arrasPhysics.constants.minionBody
+        const stats = meta.stats || {}
+        this.arrasBodySpeed = base.speed * (stats.speed || 1)
+        this.arrasBodyAccel = base.acceleration * (stats.acceleration || 1)
+        this.arrasOwnDrag = true
+        if(tank && tank.levelMultiplier > 0) {
+          this.maxHealth *= tank.levelMultiplier
+          this.health = this.maxHealth
+        }
+      }
       if(this.arrasStats) { this.arrasApplyStats(this.arrasStats) }
       if(meta.dieAtRange) {
         this.arrasDieAtRange = true
@@ -234,19 +245,18 @@
       this.arrasMove(tank, dim)
       this.arrasLifetimeCheck()
     }
-    ArrasMinion.prototype.arrasMove = function(tank, dim) {
+    ArrasMinion.prototype.arrasMove = function(tank) {
       const bullet = this
-      const stats = bullet.arrasStats || {}
-      const accelStat = stats.acceleration || 1
-      let speed = dimension.tickMultiplier * bullet.speed * 0.05
+      const c = arrasPhysics.constants
       let dir = 1
+      let reverse = false
       let moveTo = [tank.x, tank.y]
       let attacking = false
       bullet.target = false
       if(tank.firing || tank.droneControl) {
         moveTo = tank.mousePosition
         attacking = true
-        if(tank.droneControl) { speed = -speed }
+        reverse = !!tank.droneControl
       } else if(tank.passive == false) {
         if(tank.detector) {
           if(tank.detector.closestObject) {
@@ -259,7 +269,7 @@
         }
       }
       let d
-      if(speed >= 0) {
+      if(!reverse) {
         d = Math.atan2(bullet.x - moveTo[0], moveTo[1] - bullet.y)
         if(bullet.type === 4 && attacking && bullet.visualType !== 2) {
           const dx = bullet.x - moveTo[0], dy = bullet.y - moveTo[1]
@@ -270,7 +280,6 @@
         }
       } else {
         d = Math.atan2(moveTo[0] - bullet.x, bullet.y - moveTo[1])
-        speed = -speed
       }
       if(bullet.timeExisted < 1.5) {
         const slide = 10 * (1 - bullet.timeExisted / 1.5)
@@ -278,9 +287,17 @@
       } else {
         bullet.d = d
       }
-      speed *= 1.1 * 0.8 * tank.sBulletSpeed * accelStat
-      bullet.xv += -dimension.tickMultiplier * Math.sin(bullet.d) * speed * dir
-      bullet.yv += dimension.tickMultiplier * Math.cos(bullet.d) * speed * dir
+      const bodySpeed = bullet.arrasBodySpeed || c.minionBody.speed
+      const bodyAccel = bullet.arrasBodyAccel || c.minionBody.acceleration
+      const f = arrasPhysics.tickFactor()
+      const top = c.runSpeed * bodySpeed * c.lengthScale * c.movementScale * f * (tank.sBulletSpeed || 1)
+      const k = bodyAccel / bodySpeed
+      const decay = Math.pow(1 + k, -f)
+      const gain = top * (1 - decay)
+      const ux = -Math.sin(bullet.d) * dir
+      const uy = Math.cos(bullet.d) * dir
+      bullet.xv = bullet.xv * decay + ux * gain
+      bullet.yv = bullet.yv * decay + uy * gain
     }
 
     const attachProjectile = function(bullet, options, barrel) {

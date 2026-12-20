@@ -340,7 +340,8 @@ const makeConverter = function(classTable, report) {
     return { arrasType: 'arras:body', arrasClass: sourceName || '', movementSpeed: 1, maxHealth: 1, bodyDamage: 1, cameraSizeMultiplier: 1, sides, turrets, auras: [] }
   }
 
-  const convertGun = function(gun, depth, insideIndependent, owner) {
+  const convertGun = function(gun, depth, insideIndependent, owner, options) {
+    options = options || {}
     if(!gun || typeof gun !== 'object') { count('skippedGuns', 'malformed'); return null }
     const p = normalizeGunPosition(gun.POSITION)
     const hb = p.A > 0 ? p.W / 2 : Math.abs(p.A) * p.W / 2
@@ -398,7 +399,7 @@ const makeConverter = function(classTable, report) {
     const shudder = stat(settings, 'shudder')
     barrel.type = ref.type
     const toughness = stat(settings, 'health') * stat(settings, 'pen')
-    barrel.damage = round(ref.damage * stat(settings, 'damage') / ref.damageBase * toughness)
+    barrel.damage = round(ref.damage * stat(settings, 'damage') / ref.damageBase * (options.rawDamage ? 1 : toughness))
     barrel.reload = round(stat(settings, 'reload') / 15)
     barrel.speed = round(stat(settings, 'speed') / ref.speed)
     barrel.penetration = round(ref.penetration * Math.sqrt(toughness))
@@ -416,7 +417,7 @@ const makeConverter = function(classTable, report) {
         barrel.type = 10
         delete barrel.drones
       } else {
-        const minionGuns = convertGuns(projectile.GUNS || [], depth + 1, false, projectile)
+        const minionGuns = convertGuns(projectile.GUNS || [], depth + 1, false, projectile, { rawDamage: true })
         for(const sub of minionGuns) {
           const subRef = sub.arras && FAMILY_REFERENCE[sub.arras.family]
           if(subRef) { sub.penetration = subRef.penetration }
@@ -517,10 +518,10 @@ const makeConverter = function(classTable, report) {
     return barrel
   }
 
-  const convertGuns = function(guns, depth, insideIndependent, owner) {
+  const convertGuns = function(guns, depth, insideIndependent, owner, options) {
     const out = []
     for(const gun of guns || []) {
-      const barrel = convertGun(gun, depth, insideIndependent, owner)
+      const barrel = convertGun(gun, depth, insideIndependent, owner, options)
       if(barrel) { out.push(barrel) }
     }
     return out

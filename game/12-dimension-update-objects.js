@@ -11,11 +11,16 @@
         let sin = Math.sin(bullet.d)
         let cos = Math.cos(bullet.d)
         if(!frozen) {
-          if(bullet.arrasType === arrasEntities.TYPE.projectile && typeof bullet.arrasGlide === 'function') {
+          const isArrasProjectile = bullet.arrasType === arrasEntities.TYPE.projectile
+          let glideDrag = false
+          if(isArrasProjectile && typeof bullet.arrasGlide === 'function') {
             bullet.arrasGlide()
+            glideDrag = bullet.arrasTop >= 0 || !!bullet.arrasOwnDrag
           } else if(bullet.arrasTop >= 0) {
             arrasPhysics.glide(bullet)
-          } else if((bullet.type === 1 || bullet.type === 2 || bullet.type === 3 || bullet.type === 4) && dim.friction) {
+            glideDrag = true
+          }
+          if(!glideDrag && (bullet.type === 1 || bullet.type === 2 || bullet.type === 3 || bullet.type === 4) && dim.friction) {
             if(!dim.noFriction) {
               bullet.xv *= dimension.power97
               bullet.yv *= dimension.power97

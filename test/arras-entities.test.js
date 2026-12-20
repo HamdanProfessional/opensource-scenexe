@@ -58,8 +58,33 @@ test('spawner uses own ArrasMinion projectile class and source stats', async () 
   assert.strictEqual(tiny.constructor.name, 'ArrasMinion')
   assert.strictEqual(typeof tiny.arrasTick, 'function')
   assert.strictEqual(tiny.arrasDieAtRange, true)
+  assert.strictEqual(tiny.arrasOwnDrag, true)
+  assert.ok(Math.abs(tiny.arrasBodySpeed - 1.8) < 0.0001, String(tiny.arrasBodySpeed))
+  assert.ok(Math.abs(tiny.arrasBodyAccel - 3) < 0.0001, String(tiny.arrasBodyAccel))
+  assert.ok(Math.abs(tiny.maxHealth - 21 * tank.levelMultiplier) < 0.0001, String(tiny.maxHealth))
+  assert.ok(tiny._barrels[0], 'minion gun missing')
+  assert.ok(Math.abs(tiny._barrels[0].data.damage - 0.3) < 0.0001, String(tiny._barrels[0].data.damage))
   assert.ok(Math.abs(tiny.arrasStats.health - 0.035) < 0.0001, String(tiny.arrasStats.health))
   assert.ok(Math.abs(tiny.arrasStats.damage - 1.875) < 0.0001, String(tiny.arrasStats.damage))
+})
+
+test('spawner minions use Arras body health and damage without the old gun penalty', async () => {
+  await say(admin, '/weapon arras:megaSpawner')
+  tank.firing = true
+  tank.controlPosition = [500, 300]
+  await wait(800)
+  const mega = ffa.bullets.find(b => b.parent === tank && b.arrasClass === 'megaMinion')
+  tank.firing = false
+  tank.controlPosition = [0, 0]
+  assert.ok(mega, 'megaMinion projectile missing')
+  assert.strictEqual(mega.constructor.name, 'ArrasMinion')
+  assert.ok(Math.abs(mega.maxHealth - 400 * tank.levelMultiplier) < 0.0001, String(mega.maxHealth))
+  assert.ok(Math.abs(mega.arrasBodySpeed - 3) < 0.0001, String(mega.arrasBodySpeed))
+  assert.ok(Math.abs(mega.arrasBodyAccel - 0.7) < 0.0001, String(mega.arrasBodyAccel))
+  assert.ok(mega._barrels[0], 'megaMinion gun missing')
+  assert.ok(Math.abs(mega._barrels[0].data.damage - 1.2) < 0.0001, String(mega._barrels[0].data.damage))
+  await wait(400)
+  assert.ok(Math.hypot(mega.xv, mega.yv) <= 5, 'megaMinion speed is not capped: ' + Math.hypot(mega.xv, mega.yv))
 })
 
 test('pillboxes use own projectile and mounted turret classes', async () => {
