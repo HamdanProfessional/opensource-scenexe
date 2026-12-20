@@ -84,7 +84,7 @@ test('spawner minions use Arras body health and damage without the old gun penal
   assert.ok(mega._barrels[0], 'megaMinion gun missing')
   assert.ok(Math.abs(mega._barrels[0].data.damage - 1.2) < 0.0001, String(mega._barrels[0].data.damage))
   await wait(400)
-  assert.ok(Math.hypot(mega.xv, mega.yv) <= 5, 'megaMinion speed is not capped: ' + Math.hypot(mega.xv, mega.yv))
+  assert.ok(Math.hypot(mega.xv, mega.yv) <= 7, 'megaMinion speed is not capped: ' + Math.hypot(mega.xv, mega.yv))
 })
 
 test('pillboxes use own projectile and mounted turret classes', async () => {

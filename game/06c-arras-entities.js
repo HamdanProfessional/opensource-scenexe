@@ -290,7 +290,8 @@
       const bodySpeed = bullet.arrasBodySpeed || c.minionBody.speed
       const bodyAccel = bullet.arrasBodyAccel || c.minionBody.acceleration
       const f = arrasPhysics.tickFactor()
-      const top = c.runSpeed * bodySpeed * c.lengthScale * c.movementScale * f * (tank.sBulletSpeed || 1)
+      const speedFactor = Math.sqrt(bodySpeed / c.minionBody.speed)
+      const top = c.runSpeed * c.minionBody.speed * speedFactor * c.minionSpeedScale * c.lengthScale * c.movementScale * f * (tank.sBulletSpeed || 1)
       const k = bodyAccel / bodySpeed
       const decay = Math.pow(1 + k, -f)
       const gain = top * (1 - decay)

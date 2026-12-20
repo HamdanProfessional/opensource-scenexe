@@ -24,6 +24,7 @@
       orbitPull: 0.2,
       familyBodySpeed: { bullet: 3.75, swarm: 4.5, trap: 0, boomerang: 3.75 },
       minionBody: { speed: 1.8, acceleration: 1 },
+      minionSpeedScale: 1.8,
       familyRange: { bullet: 90, swarm: 225, trap: 450, boomerang: 120 },
       lifetimeScale: { bullet: 0.719, swarm: 0.719, trap: 1, boomerang: 1 },
       projectileSpeedScale: { bullet: 0.533, swarm: 0.533, trap: 1, boomerang: 0.533, drone: 1 },
