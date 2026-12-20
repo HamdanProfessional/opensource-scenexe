@@ -139,6 +139,7 @@
         const stats = meta.stats || {}
         this.arrasBodySpeed = base.speed * (stats.speed || 1)
         this.arrasBodyAccel = base.acceleration * (stats.acceleration || 1)
+        this.arrasSpeedFactor = meta.speed > 0 ? meta.speed / arrasPhysics.constants.minionShootSpeed : 1
         this.arrasOwnDrag = true
         if(tank && tank.levelMultiplier > 0) {
           this.maxHealth *= tank.levelMultiplier
@@ -290,7 +291,7 @@
       const bodySpeed = bullet.arrasBodySpeed || c.minionBody.speed
       const bodyAccel = bullet.arrasBodyAccel || c.minionBody.acceleration
       const f = arrasPhysics.tickFactor()
-      const speedFactor = Math.sqrt(bodySpeed / c.minionBody.speed)
+      const speedFactor = Math.sqrt(bodySpeed / c.minionBody.speed) * (bullet.arrasSpeedFactor || 1)
       const top = c.runSpeed * c.minionBody.speed * speedFactor * c.minionSpeedScale * c.lengthScale * c.movementScale * f * (tank.sBulletSpeed || 1)
       const k = bodyAccel / bodySpeed
       const decay = Math.pow(1 + k, -f)
