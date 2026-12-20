@@ -103,6 +103,50 @@
           c.fill()
           c.stroke()
           circle(c, 0, 0, 12, 0.4)
+        },
+        warp: function(c) {
+          circle(c, -48, 0, 12, 0.25, true)
+          circle(c, -18, 0, 12, 0.45, true)
+          circle(c, 36, 0, 22)
+          c.beginPath()
+          c.moveTo(-34, 0)
+          c.lineTo(4, 0)
+          c.stroke()
+        },
+        sidestep: function(c) {
+          circle(c, -30, 0, 18, 0.3, true)
+          circle(c, 26, 0, 24)
+          c.beginPath()
+          c.moveTo(-8, -18)
+          c.lineTo(4, 0)
+          c.lineTo(-8, 18)
+          c.stroke()
+        },
+        veil: function(c) {
+          c.save()
+          c.globalAlpha = 0.25
+          c.setLineDash([7, 9])
+          c.beginPath()
+          c.rect(-16, -66, 32, 50)
+          c.fill()
+          c.stroke()
+          c.restore()
+          circle(c, 0, 6, 42, 0.25, true)
+          circle(c, 0, 6, 20, 0.15)
+        },
+        specter: function(c) {
+          c.save()
+          c.globalAlpha = 0.3
+          c.beginPath()
+          c.rect(-12, -64, 24, 40)
+          c.fill()
+          c.stroke()
+          c.restore()
+          circle(c, 0, 12, 13)
+          c.beginPath()
+          c.moveTo(0, 0)
+          c.lineTo(0, -48)
+          c.stroke()
         }
       }
       const drawIcon = function(canvas, key, shift) {
@@ -214,7 +258,7 @@
             group = 'active'
           }
         }
-        if(group && group === picked && render.now - pickedAt < 1000) { group = '' }
+        if(group && group === picked && render.now - pickedAt < 400) { group = '' }
         const key = group ? (group === 'active' && me && me.activeAbility ? 'active:upgrade' : group) : ''
         if(key !== shownKey) { show(group, me) }
         hud(me)

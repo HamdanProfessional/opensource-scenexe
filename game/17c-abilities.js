@@ -39,7 +39,15 @@
         tank.shieldTime = now + 4000
       } else if(tank.activeAbility === 'blink') {
         if(!abilities.blink(tank)) { return false }
+      } else if(tank.activeAbility === 'warp') {
+        if(!abilities.blink(tank, 700)) { return false }
+      } else if(tank.activeAbility === 'sidestep') {
+        if(!abilities.blink(tank, 280)) { return false }
       } else if(tank.activeAbility === 'cloak') {
+        tank.cloakTime = now + 5000
+      } else if(tank.activeAbility === 'veil') {
+        tank.cloakTime = now + 8000
+      } else if(tank.activeAbility === 'specter') {
         tank.cloakTime = now + 5000
       }
       tank.abilityReady = now + info.cooldown * 1000
@@ -63,11 +71,11 @@
       }
       return false
     },
-    blink: function(tank) {
+    blink: function(tank, reachMax) {
       let dx = tank.controlPosition[0], dy = tank.controlPosition[1]
       let length = Math.sqrt(dx * dx + dy * dy)
       if(!(length >= 1)) { return false }
-      let reach = Math.min(length, 450 * (tank.fovMultiplier || 1))
+      let reach = Math.min(length, (reachMax || 450) * (tank.fovMultiplier || 1))
       let steps = Math.ceil(reach / 20), x = tank.x, y = tank.y
       let edge = tank.dim.mapSize - tank.size
       for(let i=1;i<=steps;i++) {
@@ -84,7 +92,7 @@
       return true
     },
     cloak: function(tank, now) {
-      if(tank.cloakTime < now || tank.firing) {
+      if(tank.cloakTime < now || (tank.firing && tank.activeAbility !== 'specter')) {
         tank.cloakTime = 0
       } else {
         tank.alpha = 0

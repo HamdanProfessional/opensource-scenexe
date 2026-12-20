@@ -21,14 +21,18 @@ test.before(async () => {
   assert.ok(tank, 'test player did not join')
 })
 
-test('heal has adrenaline and barrier upgrade paths', () => {
-  assert.deepStrictEqual(abilities.active.heal.upgrades, ['adrenaline', 'barrier'])
-  for(const key of ['adrenaline', 'barrier']) {
-    const a = abilities.active[key]
-    assert.strictEqual(a.parent, 'heal')
-    assert.ok(a.level > abilities.activeLevel)
-    assert.ok(a.name && a.text && a.cooldown > 0)
+test('heal, blink and cloak each have two level 60 upgrade paths', () => {
+  const branches = { heal: ['adrenaline', 'barrier'], blink: ['warp', 'sidestep'], cloak: ['veil', 'specter'] }
+  for(const base in branches) {
+    assert.deepStrictEqual(abilities.active[base].upgrades, branches[base])
+    for(const key of branches[base]) {
+      const a = abilities.active[key]
+      assert.strictEqual(a.parent, base)
+      assert.strictEqual(a.level, 60)
+      assert.ok(a.name && a.text && a.cooldown > 0)
+    }
   }
+  assert.ok(abilities.activeLevel < 60)
 })
 
 test('a level 60 tank can upgrade heal into adrenaline only', async () => {
