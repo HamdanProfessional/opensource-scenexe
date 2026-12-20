@@ -2,6 +2,14 @@
       for(let i=dim.tanks.length-1;i>=0;i--) {
         let tank = dim.tanks[i]
 
+        if(tank.shieldTime && tank.shieldTime <= now) {
+          tank.shield = 0
+          tank.shieldTime = 0
+          if(tank.dim && tank.dim.updatedTanks) { tank.dim.updatedTanks[tank.id] = tank }
+        }
+        if(tank.adrenalineTime && tank.adrenalineTime <= now) {
+          tank.adrenalineTime = 0
+        }
         if(tank.frozen) {
           if(tank.frozenX === tank.frozenX && tank.frozenX !== undefined) { tank.x = tank.frozenX }
           if(tank.frozenY === tank.frozenY && tank.frozenY !== undefined) { tank.y = tank.frozenY }
@@ -146,6 +154,9 @@
           sm = 0.08
         }
         let speed = tank.speed * dimension.tickMultiplier * 0.14 * sm * (1 + tank.upgrades[4] * 0.1) * tank.movementSpeed
+        if(tank.adrenalineTime && now < tank.adrenalineTime) {
+          speed *= 1.4
+        }
         let p = dim.friction ? 0.9409 : 1
         if(tank.friction !== 1) {
           if(tank.friction < 1) {

@@ -125,6 +125,16 @@
         if(tank.invisible) {
           return
         }
+        if(tank.shield > 0) {
+          ctx.save()
+          ctx.globalAlpha = 0.55 * render.drawAlpha
+          ctx.strokeStyle = 'rgb(70, 190, 255)'
+          ctx.lineWidth = Math.max(3, tank.size * 0.07)
+          ctx.beginPath()
+          ctx.arc(tank.x, tank.y, tank.size * 1.16, 0, 2 * Math.PI)
+          ctx.stroke()
+          ctx.restore()
+        }
         render.drawTankRaw(tank, tank.visualElements, tank.weaponVisualElements, tank.color, tank.radiant, tank.damageFlash, tank.invincible, tank.highlight, tank.isTurret, tank.x, tank.y, tank.d)
       },
       drawTankRaw: function(tank, visualElements, weaponVisualElements, color, radiant, damageFlash, invincible, highlight, isTurret, x, y, d) {

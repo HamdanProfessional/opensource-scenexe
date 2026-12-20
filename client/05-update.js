@@ -64,6 +64,7 @@
           arr.skin = tank[9] || ''
           arr.passiveAbility = tank[10] || ''
           arr.activeAbility = tank[11] || ''
+          arr.shield = tank[12] || 0
         }
         return updated
       }, chatMessages: function(chatMessages) {

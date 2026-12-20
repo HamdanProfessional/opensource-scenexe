@@ -510,7 +510,8 @@
           packer.staff(tank),
           tank.skin || '',
           tank.passiveAbility || '',
-          tank.activeAbility || ''
+          tank.activeAbility || '',
+          Math.round(tank.shield || 0)
         ])
       }
       let objects = dimension.leaderboard(dim)
@@ -717,7 +718,8 @@
             packer.staff(tank),
             tank.skin || '',
             tank.passiveAbility || '',
-            tank.activeAbility || ''
+            tank.activeAbility || '',
+            Math.round(tank.shield || 0)
           ]
           data.push(arr)
         }

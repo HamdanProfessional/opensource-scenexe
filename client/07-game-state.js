@@ -384,6 +384,7 @@
             damageFlash: 0,
             _damageFlash: 0,
             invincible: object.invincible ? true : false,
+            shield: 0,
           }
           game.updateTank(tank)
         }
@@ -406,6 +407,7 @@
           tank.passiveAbility = arr.passiveAbility
           tank.activeAbility = arr.activeAbility
           tank.maxHealth = arr.maxHealth
+          tank.shield = arr.shield || 0
           let s = true
           if(tank.radiant !== arr.radiant || tank.team !== arr.team) {
             tank.team = arr.team

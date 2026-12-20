@@ -6,9 +6,17 @@
       return typeof key === 'string' && Object.prototype.hasOwnProperty.call(abilityData[group], key) ? key : ''
     },
     choose: function(tank, key) {
-      if(abilities.valid('passive', key) && !tank.passiveAbility && tank.level >= abilityData.passiveLevel) {
+      if(abilities.valid('passive', key)) {
+        if(tank.passiveAbility || tank.level < abilityData.passiveLevel) { return false }
         tank.passiveAbility = key
-      } else if(abilities.valid('active', key) && !tank.activeAbility && tank.level >= abilityData.activeLevel) {
+      } else if(abilities.valid('active', key)) {
+        let info = abilityData.active[key]
+        if(tank.level < (info.level || abilityData.activeLevel)) { return false }
+        if(info.parent) {
+          if(tank.activeAbility !== info.parent) { return false }
+        } else if(tank.activeAbility) {
+          return false
+        }
         tank.activeAbility = key
       } else {
         return false
@@ -22,12 +30,20 @@
       if(tank.activeAbility === 'heal') {
         if(tank.health >= tank.maxHealth) { return false }
         tank.health = Math.min(tank.maxHealth, tank.health + tank.maxHealth * 0.4)
+      } else if(tank.activeAbility === 'adrenaline') {
+        tank.health = Math.min(tank.maxHealth, tank.health + tank.maxHealth * 0.3)
+        tank.adrenalineTime = now + 3000
+      } else if(tank.activeAbility === 'barrier') {
+        tank.health = Math.min(tank.maxHealth, tank.health + tank.maxHealth * 0.15)
+        tank.shield = Math.max(tank.shield || 0, tank.maxHealth * 0.4)
+        tank.shieldTime = now + 4000
       } else if(tank.activeAbility === 'blink') {
         if(!abilities.blink(tank)) { return false }
       } else if(tank.activeAbility === 'cloak') {
         tank.cloakTime = now + 5000
       }
       tank.abilityReady = now + info.cooldown * 1000
+      if(tank.dim) { tank.dim.updatedTanks[tank.id] = tank }
       if(tank.ws && tank.ws.sendPacket) { tank.ws.sendPacket('flag', ['ability', info.cooldown * 1000]) }
       return true
     },

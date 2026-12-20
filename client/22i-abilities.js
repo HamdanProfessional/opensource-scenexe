@@ -1,6 +1,6 @@
     const abilityMenu = (function() {
       const data = JSON_abilities
-      const titles = { passive: 'Choose a passive ability', active: 'Choose an active ability, then press F to use it' }
+      const titles = { passive: 'Choose a passive ability', active: 'Choose an active ability, then press F to use it', upgrade: 'Choose an upgrade for your active ability' }
 
       const circle = function(c, x, y, r, alpha, dashed) {
         c.save()
@@ -78,6 +78,31 @@
           c.stroke()
           c.restore()
           circle(c, 0, 4, 36, 0.3, true)
+        },
+        adrenaline: function(c) {
+          c.beginPath()
+          c.moveTo(12, -56)
+          c.lineTo(-34, -4)
+          c.lineTo(-2, -4)
+          c.lineTo(-10, 56)
+          c.lineTo(34, 2)
+          c.lineTo(4, 2)
+          c.closePath()
+          c.fill()
+          c.stroke()
+        },
+        barrier: function(c) {
+          c.beginPath()
+          c.moveTo(0, -56)
+          c.lineTo(42, -34)
+          c.lineTo(38, 12)
+          c.lineTo(0, 56)
+          c.lineTo(-38, 12)
+          c.lineTo(-42, -34)
+          c.closePath()
+          c.fill()
+          c.stroke()
+          circle(c, 0, 0, 12, 0.4)
         }
       }
       const drawIcon = function(canvas, key, shift) {
@@ -92,8 +117,15 @@
         icons[key](c)
       }
 
-      let menu = false, shown = '', picked = '', pickedAt = 0
-      const show = function(group) {
+      let menu = false, shownKey = '', picked = '', pickedAt = 0
+      const upgradeKeys = function(me) {
+        if(!me || !me.activeAbility) { return [] }
+        return Object.keys(data.active).filter(function(key) {
+          const a = data.active[key]
+          return a.parent === me.activeAbility && me.level >= (a.level || data.activeLevel)
+        })
+      }
+      const show = function(group, me) {
         if(menu) {
           const old = menu
           old.style.top = '-260px'
@@ -101,15 +133,17 @@
           setTimeout(function() { old.remove() }, 1000)
           menu = false
         }
-        shown = group
+        const upgrade = group === 'active' && !!(me && me.activeAbility)
+        shownKey = group ? (upgrade ? 'active:upgrade' : group) : ''
         if(!group) { return }
-        const keys = Object.keys(data[group])
+        const keys = group === 'active' ? (upgrade ? upgradeKeys(me) : Object.keys(data.active).filter(function(key) { return !data.active[key].parent })) : Object.keys(data[group])
+        if(!keys.length) { shownKey = ''; return }
         menu = document.createElement('div')
         menu.className = 'abilityUpgrades'
         menu.style.width = `${140 * keys.length}px`
         const title = document.createElement('div')
         title.className = 'abilityTitle bold'
-        title.textContent = titles[group]
+        title.textContent = upgrade ? titles.upgrade : titles[group]
         menu.appendChild(title)
         const info = document.createElement('div')
         info.className = 'abilityInfo bold'
@@ -130,7 +164,7 @@
             gameSend(gameCurrentServer.ws, ['upgradeAbility', key])
             picked = group
             pickedAt = render.now
-            show('')
+            show('', null)
           })
           menu.appendChild(box)
         }
@@ -170,14 +204,19 @@
       }
 
       const update = function(me) {
-        let offer = ''
-        if(me && !me.passiveAbility && me.level >= data.passiveLevel) {
-          offer = 'passive'
-        } else if(me && !me.activeAbility && me.level >= data.activeLevel) {
-          offer = 'active'
+        let group = ''
+        if(me) {
+          if(!me.passiveAbility && me.level >= data.passiveLevel) {
+            group = 'passive'
+          } else if(!me.activeAbility && me.level >= data.activeLevel) {
+            group = 'active'
+          } else if(upgradeKeys(me).length) {
+            group = 'active'
+          }
         }
-        if(offer === picked && render.now - pickedAt < 1000) { offer = '' }
-        if(offer !== shown) { show(offer) }
+        if(group && group === picked && render.now - pickedAt < 1000) { group = '' }
+        const key = group ? (group === 'active' && me && me.activeAbility ? 'active:upgrade' : group) : ''
+        if(key !== shownKey) { show(group, me) }
         hud(me)
       }
       const cooldown = function(ms) {

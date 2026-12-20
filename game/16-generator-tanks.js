@@ -403,6 +403,9 @@
         activeAbility: abilities.valid('active', data.activeAbility),
         abilityReady: 0,
         cloakTime: 0,
+        adrenalineTime: 0,
+        shield: 0,
+        shieldTime: 0,
         team: data.team || 0,
         score: data.score || 0,
         rScore: data.rScore || 0,
@@ -480,6 +483,25 @@
         },
         damage: function(amount, object, type) {
           if(amount > 0) {
+            if(tank.shield > 0) {
+              if(tank.shieldTime && tank.shieldTime <= _performance.now()) {
+                tank.shield = 0
+                tank.shieldTime = 0
+              } else {
+                let absorbed = Math.min(tank.shield, amount)
+                tank.shield -= absorbed
+                amount -= absorbed
+                tank.regenTime = 0
+                if(tank.shield <= 0) {
+                  tank.shield = 0
+                  tank.shieldTime = 0
+                }
+                if(tank.dim && tank.dim.updatedTanks) {
+                  tank.dim.updatedTanks[tank.id] = tank
+                }
+              }
+            }
+            if(amount > 0) {
             if(tank.ws.accountData) {
               tank.ws.accountData.pristine = false
             }
@@ -496,6 +518,7 @@
               } else {
                 obj[object.id][15] += amount
               }
+            }
             }
           }
         },
