@@ -1,7 +1,3 @@
-December 20, 2026 - Tonk
-- New Tonk body, upgraded from Smasher at level 15
---Massive square brick: +200% health, 0.5x speed, -90% camera, and one giant auto-firing cannon
---Idea and implementation by the Scenexe assistant
 BETA 1.0.0 - November 16, 2026
 - New Tank Editor gamemode: build your own tank and see every change live
 --Edit barrels, body, shape and auras, start from any tank, share designs as code
