@@ -322,7 +322,9 @@
                 })
               }
               if(barrel.data.recoil && !tank.static && tank.physics === 'arras' && barrel.data.arras) {
-                arrasPhysics.recoil(tank, barrel, sin, cos)
+                if(!arrasEntities.turretRecoilDisabled(barrel)) {
+                  arrasPhysics.recoil(tank, barrel, sin, cos)
+                }
               } else if(barrel.data.recoil && !tank.static) {
                 let recoil = 0.6 * barrel.data.recoil * size * (1 + tank.upgrades[1] / 30)
                 tank.xv += recoil * sin * dimension.per50

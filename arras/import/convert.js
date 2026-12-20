@@ -221,6 +221,56 @@ const makeConverter = function(classTable, report) {
     return Array.isArray(projectile.MOTION_TYPE) ? projectile.MOTION_TYPE[0] : projectile.MOTION_TYPE
   }
 
+  const typeName = function(type, resolved) {
+    if(typeof type === 'string') { return type }
+    if(Array.isArray(type)) {
+      if(typeof type[0] === 'string') { return type[0] }
+      if(type[0] && typeof type[0] === 'object') { return type[0].LABEL || (resolved && resolved.LABEL) || 'inline' }
+    }
+    if(type && typeof type === 'object') { return type.LABEL || (resolved && resolved.LABEL) || 'inline' }
+    return resolved && resolved.LABEL ? String(resolved.LABEL) : 'inline'
+  }
+
+  const controllerNames = function(controllers) {
+    if(!Array.isArray(controllers)) { return [] }
+    return controllers.map(function(entry) { return Array.isArray(entry) ? entry[0] : entry }).filter(function(name) { return typeof name === 'string' })
+  }
+
+  const BODY_STAT_RATIOS = {
+    ACCELERATION: 'acceleration',
+    SPEED: 'speed',
+    HEALTH: 'health',
+    DAMAGE: 'damage',
+    PENETRATION: 'penetration',
+    SHIELD: 'shield',
+    REGEN: 'regen',
+    FOV: 'fov',
+    DENSITY: 'density',
+    PUSHABILITY: 'pushability',
+    RESIST: 'resist',
+    HETERO: 'hetero'
+  }
+
+  const FAMILY_BASE_CLASS = { bullet: 'bullet', swarm: 'swarm', trap: 'trap', boomerang: 'boomerang', drone: 'drone', minion: 'minion' }
+
+  const projectileBodyRatios = function(projectile, family) {
+    const baseName = FAMILY_BASE_CLASS[family]
+    const baseDef = baseName ? resolve(baseName) : null
+    const base = baseDef && !baseDef.PLACEHOLDER ? (baseDef.BODY || {}) : {}
+    const body = projectile.BODY || {}
+    const stats = {}
+    let any = false
+    for(const key of Object.keys(BODY_STAT_RATIOS)) {
+      const value = body[key]
+      const baseValue = base[key]
+      if(typeof value === 'number' && typeof baseValue === 'number' && baseValue > 0 && Math.abs(value - baseValue) > 1e-6) {
+        stats[BODY_STAT_RATIOS[key]] = round(value / baseValue)
+        any = true
+      }
+    }
+    return any ? stats : null
+  }
+
   const ancestry = function(type) {
     const names = new Set()
     const visit = function(def, depth) {
@@ -286,8 +336,8 @@ const makeConverter = function(classTable, report) {
     return 0
   }
 
-  const makeBulletBody = function(sides, turrets) {
-    return { movementSpeed: 1, maxHealth: 1, bodyDamage: 1, cameraSizeMultiplier: 1, sides, turrets, auras: [] }
+  const makeBulletBody = function(sides, turrets, sourceName) {
+    return { arrasType: 'arras:body', arrasClass: sourceName || '', movementSpeed: 1, maxHealth: 1, bodyDamage: 1, cameraSizeMultiplier: 1, sides, turrets, auras: [] }
   }
 
   const convertGun = function(gun, depth, insideIndependent, owner) {
@@ -330,6 +380,7 @@ const makeConverter = function(classTable, report) {
       count('visualOnlyGuns', 'unresolved projectile type')
       return barrel
     }
+    const sourceName = typeName(props.TYPE, projectile)
     let family = PROJECTILE_TYPE_TO_FAMILY[projectile.TYPE]
     if(family === 'trap' && hasController(projectile, 'boomerang')) { family = 'boomerang' }
     if(family === 'swarm' && motionType(projectile) !== 'swarm') { family = 'bullet' }
@@ -371,7 +422,7 @@ const makeConverter = function(classTable, report) {
           if(subRef) { sub.penetration = subRef.penetration }
         }
         barrel.bulletWeapon = { barrels: minionGuns, weaponTurrets: [] }
-        barrel.bulletBody = makeBulletBody(0, [])
+        barrel.bulletBody = makeBulletBody(0, [], sourceName)
       }
     }
     if(family === 'drone' && typeof projectile.SHAPE === 'number' && projectile.SHAPE >= 0 && projectile.SHAPE !== 3) {
@@ -390,7 +441,7 @@ const makeConverter = function(classTable, report) {
       if(subBarrels.length || subTurrets.length) {
         const solid = family === 'trap' || family === 'boomerang'
         barrel.bulletWeapon = { barrels: subBarrels, weaponTurrets: [] }
-        barrel.bulletBody = makeBulletBody(solid ? 4 : 0, subTurrets)
+        barrel.bulletBody = makeBulletBody(solid ? 4 : 0, subTurrets, sourceName)
         if(star) { barrel.bulletBody.star = star }
         if(solid) { barrel.type = 3 }
       }
@@ -400,7 +451,7 @@ const makeConverter = function(classTable, report) {
       if(riders.length) {
         if(!barrel.bulletWeapon) { barrel.bulletWeapon = { barrels: [], weaponTurrets: [] } }
         const sides = typeof projectile.SHAPE === 'number' && projectile.SHAPE >= 3 ? projectile.SHAPE : family === 'minion' ? 0 : 3
-        barrel.bulletBody = barrel.bulletBody ? Object.assign({}, barrel.bulletBody, { turrets: barrel.bulletBody.turrets.concat(riders) }) : makeBulletBody(sides, riders)
+        barrel.bulletBody = barrel.bulletBody ? Object.assign({}, barrel.bulletBody, { turrets: barrel.bulletBody.turrets.concat(riders) }) : makeBulletBody(sides, riders, sourceName)
       }
     }
     if(projectile.HEALER) { barrel.healer = true }
@@ -416,14 +467,36 @@ const makeConverter = function(classTable, report) {
     if(props.ALT_FIRE) { barrel.altFire = true }
     if('WAIT_TO_CYCLE' in props) { barrel.waitToCycle = !!props.WAIT_TO_CYCLE }
     if('SYNCS_SKILLS' in props) { barrel.syncSkills = !!props.SYNCS_SKILLS }
+    barrel.arrasType = 'arras:projectile'
+    barrel.arrasClass = sourceName
     barrel.arras = {
-      family: family === 'minion' ? 'drone' : family,
+      type: 'arras:projectile',
+      class: sourceName,
+      family,
       speed: round(stat(settings, 'speed')),
       maxSpeed: round(stat(settings, 'maxSpeed')),
       range: round(stat(settings, 'range')),
       recoil: round(stat(settings, 'recoil'))
     }
+    const bodyStats = projectileBodyRatios(projectile, family)
+    if(bodyStats) { barrel.arras.stats = bodyStats }
     if(projectile.BODY && typeof projectile.BODY.RANGE === 'number') { barrel.arras.bodyRange = projectile.BODY.RANGE }
+    if(projectile.DIE_AT_RANGE) { barrel.arras.dieAtRange = true }
+    if(projectile.INDEPENDENT) { barrel.arras.independent = true }
+    const motion = motionType(projectile)
+    if(motion) { barrel.arras.motion = motion }
+    if(projectile.HITS_OWN_TYPE) { barrel.arras.hitType = projectile.HITS_OWN_TYPE }
+    if(projectile.NECRO && projectile.NECRO !== false) { barrel.arras.necro = projectile.NECRO }
+    const projectileControllers = controllerNames(projectile.CONTROLLERS)
+    if(projectileControllers.length) { barrel.arras.controllers = projectileControllers }
+    if(projectile.AI && typeof projectile.AI === 'object') {
+      const ai = {}
+      for(const ak of Object.keys(projectile.AI)) {
+        const av = projectile.AI[ak]
+        if(typeof av !== 'function') { ai[ak] = av }
+      }
+      if(Object.keys(ai).length) { barrel.arras.ai = ai }
+    }
     if(FIXED_RANGE_CALCULATORS.indexOf(props.STAT_CALCULATOR) >= 0) { barrel.arras.fixedRange = true }
     const snake = snakeSettings(projectile, lineage)
     if(snake) { barrel.arras.snake = snake }
@@ -459,6 +532,7 @@ const makeConverter = function(classTable, report) {
       const pos = normalizeTurretPosition(turret.POSITION)
       const cls = resolveType(turret.TYPE)
       if(cls.PLACEHOLDER) { count('skippedTurrets', 'unresolved type'); continue }
+      const clsName = typeName(turret.TYPE, cls)
       const guns = cls.GUNS || []
       if(!guns.length) {
         if(layer === 'under') { continue }
@@ -482,7 +556,26 @@ const makeConverter = function(classTable, report) {
         x: round(-right),
         y: round(-forward),
         size: round(pos.SIZE / 10),
+        arrasType: 'arras:turret',
+        arrasClass: clsName,
+        arras: {
+          type: 'arras:turret',
+          class: clsName
+        },
         sectionWeapon: { barrels, weaponTurrets: [] }
+      }
+      if(cls.INDEPENDENT) { item.arras.independent = true }
+      if(cls.HAS_NO_RECOIL) { item.arras.noRecoil = true }
+      if(cls.FACING_TYPE) { item.arras.facing = cls.FACING_TYPE }
+      const clsControllers = controllerNames(cls.CONTROLLERS)
+      if(clsControllers.length) { item.arras.controllers = clsControllers }
+      if(cls.AI && typeof cls.AI === 'object') {
+        const ai = {}
+        for(const ak of Object.keys(cls.AI)) {
+          const av = cls.AI[ak]
+          if(typeof av !== 'function') { ai[ak] = av }
+        }
+        if(Object.keys(ai).length) { item.arras.ai = ai }
       }
       if(pos.ARC < 360) {
         item.angle = round(a)
@@ -516,7 +609,9 @@ const makeConverter = function(classTable, report) {
     }
     body.turrets = convertTurrets(resolved.TURRETS, body, 'over')
     body.auras = []
-    body.arras = { speed: round(body0.SPEED || 0), accel: round(body0.ACCELERATION || 0) }
+    body.arrasType = 'arras:body'
+    body.arrasClass = name
+    body.arras = { type: 'arras:body', class: name, speed: round(body0.SPEED || 0), accel: round(body0.ACCELERATION || 0) }
     if(Array.isArray(resolved.INVISIBLE) && (resolved.INVISIBLE[0] > 0 || resolved.INVISIBLE[1] > 0)) {
       body.stealth = [round(resolved.INVISIBLE[0]), round(resolved.INVISIBLE[1])]
     }
@@ -529,15 +624,20 @@ const makeConverter = function(classTable, report) {
       barrels: convertGuns(resolved.GUNS, 0, false, resolved),
       weaponTurrets: convertTurrets(resolved.TURRETS, {}, 'under'),
       renderBody: key,
-      pairedBody: key
+      pairedBody: key,
+      arrasType: 'arras:weapon',
+      arrasClass: name,
+      arras: { type: 'arras:weapon', class: name }
     }
     for(const entry of Array.isArray(resolved.CONTROLLERS) ? resolved.CONTROLLERS : []) {
       const ctrl = Array.isArray(entry) ? entry[0] : entry
       const opts = Array.isArray(entry) && entry[1] && typeof entry[1] === 'object' ? entry[1] : {}
       if(ctrl === 'zoom' && !weapon.arrasZoom) {
         weapon.arrasZoom = { distance: typeof opts.distance === 'number' ? round(opts.distance) : null }
+        weapon.arras.zoom = weapon.arrasZoom
       } else if(ctrl === 'whirlwind') {
         weapon.arrasWhirlwind = true
+        weapon.arras.whirlwind = true
       }
     }
     if(DRONE_TOUGHNESS[name]) {

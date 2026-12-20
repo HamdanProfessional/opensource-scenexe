@@ -7,11 +7,15 @@
           if(bullet.dying) { bullet.remove() }
           continue
         }
-        if(bullet.arrasTop >= 0) {
+        const isArrasProjectile = arrasEntities.isArrasProjectile(bullet)
+        if(isArrasProjectile) {
+          bullet.arrasTick(tank, dim)
+        } else if(bullet.arrasTop >= 0) {
           arrasPhysics.update(bullet)
         }
 
         dimension.confine(bullet, dim.mapSize - (bullet.size < 2 * dimension.clipSize ? bullet.size / 2 : bullet.size - dimension.clipSize), (dim.mapSizeSpeed > 0) ? (dim.mapSize > dim._mapSize ? dim.mapSizeSpeed : -dim.mapSizeSpeed) : 0)
+        if(!isArrasProjectile) {
         if(bullet.arrasOrbit) {
         } else if(arrasPhysics.isArrasDrone(bullet, tank)) {
           arrasPhysics.driveDrone(bullet, tank)
@@ -61,7 +65,9 @@
           speed *= 1.1 * (bullet.type === 2 ? 1 : 0.8) * tank.sBulletSpeed
           bullet.xv += -dimension.tickMultiplier * Math.sin(bullet.d) * speed * dir
           bullet.yv += dimension.tickMultiplier * Math.cos(bullet.d) * speed * dir
-        } if(bullet.type === 3 || bullet.type === 4 || bullet._barrels.length > 0) {
+        }
+        }
+        if(bullet.type === 3 || bullet.type === 4 || bullet._barrels.length > 0) {
           for(let i=0,l=bullet._barrels.length;i<l;i++) {
             let barrel = bullet._barrels[i]
             if(barrel.data.type === 6 || barrel.data.type === 7 || barrel.data.type > 9) { continue }
@@ -172,7 +178,9 @@
                 }
                 if(barrel.data.recoil) {
                   if(arrasChild) {
-                    arrasPhysics.recoil(tank, barrel, sin, cos, bullet)
+                    if(!arrasEntities.turretRecoilDisabled(barrel)) {
+                      arrasPhysics.recoil(tank, barrel, sin, cos, bullet)
+                    }
                   } else {
                     let recoil = 0.6 * barrel.data.recoil * size * size * (1 + tank.upgrades[1] / 30)
                     bullet.xv += recoil * sin * dimension.per50

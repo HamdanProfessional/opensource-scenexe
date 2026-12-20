@@ -537,6 +537,11 @@
             } else if(barrel.barrel.bulletSides >= 0) {
               bullet.sides = barrel.barrel.bulletSides
             }
+            if(barrel.barrel.arrasType) {
+              bullet.arrasType = barrel.barrel.arrasType
+              bullet.arrasClass = barrel.barrel.arrasClass || ''
+              bullet.arrasKind = barrel.barrel.arras && barrel.barrel.arras.family || ''
+            }
             bullet.size = tank.size * barrel.barrel.relativeSize
             bullet.stealthRates = barrel.barrel.stealth || null
           } else {

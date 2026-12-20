@@ -268,6 +268,13 @@
         } if(!body) {
           body = tankData.bodies.base
         }
+        if(weapon && weapon.arrasType) {
+          tank.arrasType = weapon.arrasType
+          tank.arrasClass = weapon.arrasClass || ''
+        } else if(body && body.arrasType) {
+          tank.arrasType = body.arrasType
+          tank.arrasClass = body.arrasClass || ''
+        }
         const part = function(n, def) { return n && n[0] ? (n[0] === '@' ? (def && def.name) || 'Custom' : n[0].toUpperCase() + n.slice(1)) : '???' }
         let upgrade = body.code && body.name ? body.name : `${part(tank.weapon, tankData.weapons[tank.weapon])}-${part(tank.body, tankData.bodies[tank.body])}`
         if(tank.radiant > 0) {

@@ -93,8 +93,9 @@
           }
         }
         bullet._barrels = bullet.barrels.slice(0)
-        let body = barrel.data.bulletBody
-        if(body) {
+        let rawBody = barrel.data.bulletBody
+        if(rawBody) {
+          let body = arrasEntities.body(rawBody, bullet)
           bullet.bodyData = body
           bullet.speed *= body.movementSpeed
           bullet.health *= body.maxHealth
@@ -145,6 +146,7 @@
                 turret.sectionBody.turrets = generator.checkTurrets(body, options.parent, turret.relativeSize)
               }
             }
+            arrasEntities.attachTurret(turret, body.turrets[i])
             bullet.turrets.push(turret)
           }
           for(let i=0,l=body.auras.length;i<l;i++) {
@@ -156,13 +158,17 @@
           }
         }
       }
-      if(options.parent.physics === 'arras' && barrel.data.arras) {
+      let isArrasBarrel = options.parent.physics === 'arras' && !!barrel.data.arras
+      if(isArrasBarrel) {
         arrasPhysics.scaleBullet(bullet)
       }
       if(arrasPhysics.appliesToBullet(barrel.data, options.parent) && barrel.data.arras.family !== 'drone') {
         arrasPhysics.initBullet(bullet, barrel.data, options.parent, barrel.turret)
-      } else if(options.parent.physics === 'arras' && barrel.data.arras && barrel.data.arras.orbit) {
+      } else if(isArrasBarrel && barrel.data.arras.orbit) {
         arrasPhysics.initOrbit(bullet, barrel.data)
+      }
+      if(isArrasBarrel) {
+        arrasEntities.attachProjectile(bullet, options, barrel)
       }
       b.bullets.push(bullet)
       options.parent.bullets[bullet.id] = bullet

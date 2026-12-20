@@ -648,6 +648,9 @@
       return prefix + name
     },
     updateTurret: function(turret, tank, parent) {
+      if(turret.arrasType === arrasEntities.TYPE.turret && typeof turret.arrasUpdate === 'function') {
+        return turret.arrasUpdate(tank, parent)
+      }
       if(turret.position = 'weaponTurret') {
         turret.active = parent.passive ? false : true
       } else if(turret.position = 'turret') {

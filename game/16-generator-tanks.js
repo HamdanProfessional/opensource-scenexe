@@ -174,6 +174,7 @@
             turret.sectionBody.turrets = generator.checkTurrets(body, tank, turret.relativeSize * 1)
           }
         }
+        arrasEntities.attachTurret(turret, weapon.weaponTurrets[i])
         r.push(turret)
       }
       return r
@@ -245,6 +246,7 @@
               turret.sectionBody.turrets = generator.checkTurrets(body, tank, rs * 2)
             }
           }
+          arrasEntities.attachTurret(turret, body.turrets[i])
           r.push(turret)
         }
       }
@@ -257,9 +259,15 @@
       let b = body
       body = tank.dim.bodies[body]
       if(body) {
+        body = arrasEntities.body(body, tank)
         tank.celestial = (body.celestial ? true : false)
         tank.body = b
         tank.bodyData = body
+        if(tank.physics === 'arras' && body.arrasType === arrasEntities.TYPE.body) {
+          tank.arrasType = arrasEntities.TYPE.tank
+          tank.arrasBody = body
+          tank.arrasClass = body.arrasClass || ''
+        }
         tank.maxHealthMultiplier = body.maxHealth
         tank.movementSpeed = body.movementSpeed * (tank.celestial ? 1.5 : 1)
         tank.bodyDamage = body.bodyDamage

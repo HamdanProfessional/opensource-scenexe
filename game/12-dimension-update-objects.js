@@ -11,7 +11,9 @@
         let sin = Math.sin(bullet.d)
         let cos = Math.cos(bullet.d)
         if(!frozen) {
-          if(bullet.arrasTop >= 0) {
+          if(bullet.arrasType === arrasEntities.TYPE.projectile && typeof bullet.arrasGlide === 'function') {
+            bullet.arrasGlide()
+          } else if(bullet.arrasTop >= 0) {
             arrasPhysics.glide(bullet)
           } else if((bullet.type === 1 || bullet.type === 2 || bullet.type === 3 || bullet.type === 4) && dim.friction) {
             if(!dim.noFriction) {
