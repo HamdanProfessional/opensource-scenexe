@@ -69,7 +69,15 @@ test('spawner uses own ArrasMinion projectile class and source stats', async () 
 })
 
 test('spawner minions use Arras body health and damage without the old gun penalty', async () => {
+  await say(admin, '/weapon arras:productionist')
+  const swarmGuns = tank._barrels.filter(b => b.data.arras && b.data.arras.family === 'minion')
+  assert.ok(swarmGuns.length > 0, 'productionist minion guns missing')
+  for(const gun of swarmGuns) {
+    assert.strictEqual(gun.data.arras.motion, 'swarm')
+    assert.strictEqual(gun.data.noDroneLimit, true)
+  }
   await say(admin, '/weapon arras:megaSpawner')
+  assert.ok(tank._barrels.some(b => b.data.type === 4 && !b.data.noDroneLimit), 'limited minion barrels should stay limited')
   tank.firing = true
   tank.controlPosition = [500, 300]
   await wait(800)
@@ -85,6 +93,16 @@ test('spawner minions use Arras body health and damage without the old gun penal
   assert.ok(Math.abs(mega._barrels[0].data.damage - 1.2) < 0.0001, String(mega._barrels[0].data.damage))
   await wait(400)
   assert.ok(Math.hypot(mega.xv, mega.yv) <= 7, 'megaMinion speed is not capped: ' + Math.hypot(mega.xv, mega.yv))
+})
+
+test('top banana and foundry/stocker minions are resized', () => {
+  const td = require('../tankData/index.js').load()
+  const sizes = function(key) {
+    return td.weapons[key].barrels.filter(b => b.arras && b.arras.family === 'minion').map(b => b.size)
+  }
+  assert.deepStrictEqual(sizes('arras:topBanana'), [0.98])
+  assert.deepStrictEqual(sizes('arras:foundry'), [0.6825])
+  assert.deepStrictEqual(sizes('arras:stocker'), [0.6825, 0.6825])
 })
 
 test('pillboxes use own projectile and mounted turret classes', async () => {

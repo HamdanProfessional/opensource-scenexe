@@ -249,7 +249,7 @@
             active = ((barrel.turret.followingMouse || barrel.turret.detector.closest) ? barrel.turret.active : false)
           }
           if(barrel.data.type === 2 || barrel.data.type === 4) {
-            if(tank.droneCount >= dimension.maxDronesPerTank || barrel.bullets.length >= barrel.data.drones * (1 + tank.upgrades[0] / 30)) {
+            if(tank.droneCount >= dimension.maxDronesPerTank || (!barrel.data.noDroneLimit && barrel.bullets.length >= barrel.data.drones * (1 + tank.upgrades[0] / 30))) {
               active = false
             } else {
               active = tank.passive ? tank.firing : true

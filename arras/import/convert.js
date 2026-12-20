@@ -94,6 +94,14 @@ const DRONE_TOUGHNESS = {
   bigCheese: 2.5
 }
 
+const MINION_SIZE_ADJUST = {
+  topBanana: 0.5,
+  foundry: 0.65,
+  stocker: 0.65,
+  autoFoundry: 0.65,
+  foundrydrive: 0.65
+}
+
 const MAX_PROJECTILE_GUN_DEPTH = 3
 
 const round = function(value, places) {
@@ -406,10 +414,16 @@ const makeConverter = function(classTable, report) {
     barrel.recoil = round(stat(settings, 'recoil') / 1.4)
     barrel.time = round(stat(settings, 'range'))
     barrel.size = round(stat(settings, 'size') * (p.W / 20) / width * projectileDrawScale(family, projectile))
+    if(family === 'minion' && options.tank && MINION_SIZE_ADJUST[options.tank]) {
+      barrel.size = round(barrel.size * MINION_SIZE_ADJUST[options.tank], 4)
+    }
     barrel.spread = round(Math.min(spray / 2, 2 * spray * shudder) / 90)
     if(family === 'swarm') { barrel.visualType = 2 }
     if(family === 'drone' || family === 'minion') {
       barrel.drones = props.MAX_CHILDREN || 4
+    }
+    if(family === 'minion' && typeof props.MAX_CHILDREN !== 'number') {
+      barrel.noDroneLimit = true
     }
     if(family === 'minion') {
       if(depth > 0) {
@@ -622,7 +636,7 @@ const makeConverter = function(classTable, report) {
     const weapon = {
       label,
       cameraSizeMultiplier: 1,
-      barrels: convertGuns(resolved.GUNS, 0, false, resolved),
+      barrels: convertGuns(resolved.GUNS, 0, false, resolved, { tank: name }),
       weaponTurrets: convertTurrets(resolved.TURRETS, {}, 'under'),
       renderBody: key,
       pairedBody: key,
