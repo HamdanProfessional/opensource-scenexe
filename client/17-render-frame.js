@@ -314,6 +314,11 @@
           } if(data.me.body in tankData.bodies) {
             cameraBaseSize *= tankData.bodies[data.me.body].cameraSizeMultiplier || 1
           }
+          let zoom = levelWeapon && levelWeapon.arrasZoom
+          if(zoom && (util.mouse.right || game.keys[16])) {
+            let distance = zoom.distance > 0 ? zoom.distance : 300
+            cameraBaseSize *= 1 + distance / 1000
+          }
           if(game.autoSpin === false) {
             gameData.me.d = (game.spinLock === false ? util.mouse.d + (game.reverse ? Math.PI : 0) : game.spinLock)
           } else {

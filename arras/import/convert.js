@@ -35,6 +35,7 @@ const RENAMES = {
   pentaShot: 'Quintet',
   predator: 'Ambusher',
   ranger: 'Pathfinder',
+  rocketeer: 'Rocketeer',
   skimmer: 'Swirler',
   smasher: 'Basher',
   spike: 'Barb',
@@ -202,7 +203,9 @@ const makeConverter = function(classTable, report) {
   }
 
   const hasController = function(projectile, name) {
-    return Array.isArray(projectile.CONTROLLERS) && projectile.CONTROLLERS.indexOf(name) >= 0
+    return Array.isArray(projectile.CONTROLLERS) && projectile.CONTROLLERS.some(function(entry) {
+      return (Array.isArray(entry) ? entry[0] : entry) === name
+    })
   }
 
   const spinSpeed = function(projectile) {
@@ -411,6 +414,8 @@ const makeConverter = function(classTable, report) {
     if(props.SHOOT_ON_DEATH) { barrel.shootOnDeath = true }
     if(props.AUTOFIRE) { barrel.autoFire = true }
     if(props.ALT_FIRE) { barrel.altFire = true }
+    if('WAIT_TO_CYCLE' in props) { barrel.waitToCycle = !!props.WAIT_TO_CYCLE }
+    if('SYNCS_SKILLS' in props) { barrel.syncSkills = !!props.SYNCS_SKILLS }
     barrel.arras = {
       family: family === 'minion' ? 'drone' : family,
       speed: round(stat(settings, 'speed')),
@@ -430,6 +435,7 @@ const makeConverter = function(classTable, report) {
     if(family === 'swarm' && insideIndependent) { barrel.arras.autoTarget = true }
     if(family === 'boomerang') { barrel.arras.boomerang = true }
     if(hasController(projectile, 'goToMasterTarget')) { barrel.arras.goToTarget = true }
+    if(hasController(projectile, 'targetSelf')) { barrel.arras.targetSelf = true }
     if(projectile.PERSISTS_AFTER_DEATH) { barrel.arras.persists = true }
     const spin = spinSpeed(projectile)
     if(spin) { barrel.arras.spin = round(spin) }
@@ -524,6 +530,15 @@ const makeConverter = function(classTable, report) {
       weaponTurrets: convertTurrets(resolved.TURRETS, {}, 'under'),
       renderBody: key,
       pairedBody: key
+    }
+    for(const entry of Array.isArray(resolved.CONTROLLERS) ? resolved.CONTROLLERS : []) {
+      const ctrl = Array.isArray(entry) ? entry[0] : entry
+      const opts = Array.isArray(entry) && entry[1] && typeof entry[1] === 'object' ? entry[1] : {}
+      if(ctrl === 'zoom' && !weapon.arrasZoom) {
+        weapon.arrasZoom = { distance: typeof opts.distance === 'number' ? round(opts.distance) : null }
+      } else if(ctrl === 'whirlwind') {
+        weapon.arrasWhirlwind = true
+      }
     }
     if(DRONE_TOUGHNESS[name]) {
       for(const barrel of weapon.barrels) {

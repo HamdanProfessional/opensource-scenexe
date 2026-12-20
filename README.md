@@ -44,7 +44,7 @@ Every setting is optional.
 | Key | What it does | Default |
 | --- | --- | --- |
 | `port` | The port players connect to. | `22443` |
-| `internalPortBase` | First of the internal ports used between the server and the gamemodes. It uses this port and the next 9. Change it if those ports are taken. | `9030` |
+| `internalPortBase` | First of the internal ports used between the server and the gamemodes. It uses this port and the next 12. Change it if those ports are taken. | `9030` |
 | `debug` | `1` prints more information in the terminal. `0` is quieter. | `1` |
 | `network` | Updates sent per second for each kind of object (`sendRate`, `nearTanks`, `farTanks` and so on). | The values in the shipped `config.json` |
 | `serverList` | Puts your server on the in-game server list. See below. | - |

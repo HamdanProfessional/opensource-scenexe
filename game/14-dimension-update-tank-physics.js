@@ -257,6 +257,8 @@
           } else if(barrel.data.maxChildren > 0 && !barrel.data.destroyOldest && barrel.bullets.length >= barrel.data.maxChildren) {
             active = false
           }
+          if(barrel.data.waitToCycle && active && !barrel.wasActive) { barrel.current = 0 }
+          barrel.wasActive = active
           if(active) {
             if(barrel.current >= reload) {
               if(reload) {

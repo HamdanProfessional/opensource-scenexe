@@ -198,6 +198,11 @@
         object.noCollide = tank.noHitBox
         objects.push(object)
         tank.fovMultiplier = Math.sqrt(tank.size / 75) * tank.weaponCameraSize * tank.bodyCameraSize
+        let zoom = tank.weaponData && tank.weaponData.arrasZoom
+        if(zoom && tank.droneControl) {
+          let distance = zoom.distance > 0 ? zoom.distance : 300
+          tank.fovMultiplier *= 1 + distance / 1000
+        }
         let viewObject = tank.viewObject = tank.viewObject || {}
         viewObject.x = tank.x
         viewObject.y = tank.y

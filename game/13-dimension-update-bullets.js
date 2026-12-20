@@ -87,6 +87,9 @@
                 active = false
               }
             }
+            if(barrel.data.waitToCycle && active && !barrel.wasActive && !bullet.dying) {
+              barrel.current = 0
+            }
             if(bullet.dying) {
               active = barrel.data.shootOnDeath === true
               if(active && barrel.current < reload) {
@@ -95,6 +98,7 @@
             } else if(barrel.data.shootOnDeath) {
               active = false
             }
+            barrel.wasActive = active
             if(active) {
               if(barrel.current >= reload) {
                 if(reload) {

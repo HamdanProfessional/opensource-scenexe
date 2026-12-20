@@ -87,14 +87,14 @@ const renderer = function(codes) {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-const engine = function(port) {
+const engine = function(port, start) {
   process.chdir(root)
   const quiet = console.log
   console.log = function() {}
   const sc = require(path.join(root, 'engine.js'))
   const cfg = JSON.parse(fs.readFileSync(path.join(root, 'config.json'), 'utf8'))
   const posted = []
-  const data = sc.run({ port: port, start: "load('./dims/ffa.js')", network: cfg.network, secret: {}, parentPort: { postMessage(m) { posted.push(m) } } })
+  const data = sc.run({ port: port, start: start || "load('./dims/ffa.js')", network: cfg.network, secret: {}, parentPort: { postMessage(m) { posted.push(m) } } })
   const codes = data.game.codes
   const client = function(uid, name, role) {
     const ws = new EventEmitter()
@@ -112,7 +112,7 @@ const engine = function(port) {
     ws.chat = function(text) { ws.say('chat', text) }
     ws.notes = function() { return ws.packets.filter(p => p[0] === codes.receive.announcement).map(p => String(p[1])) }
     ws.clearNotes = function() { ws.packets = ws.packets.filter(p => p[0] !== codes.receive.announcement) }
-    ws.join = function() { ws.say('joinGame', [name, 'ffa', [], [false, 0], { role: role }, '']) }
+    ws.join = function(dim) { ws.say('joinGame', [name, dim || 'ffa', [], [false, 0], { role: role }, '']) }
     return ws
   }
   return { data, client, posted, ffa: data.dimension.dims.ffa, dimension: data.dimension, commands: data.commands, restoreLog: () => { console.log = quiet } }

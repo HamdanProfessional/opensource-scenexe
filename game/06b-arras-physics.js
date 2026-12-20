@@ -383,7 +383,8 @@
         arrasPhysics.returnToOwner(bullet)
       }
       if(bullet.arrasSpin) {
-        bullet.d += bullet.arrasSpin * arrasPhysics.tickFactor()
+        let reverse = !bullet.arrasOrbit && bullet.parent && bullet.parent.droneControl ? -1 : 1
+        bullet.d += bullet.arrasSpin * arrasPhysics.tickFactor() * reverse
       }
       if(bullet.arrasTurn) {
         bullet.d += bullet.arrasTurn * Math.hypot(bullet.xv, bullet.yv) / arrasPhysics.constants.lengthScale / 90 * Math.PI

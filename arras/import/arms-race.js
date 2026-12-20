@@ -16,6 +16,7 @@ const FORK = 'broken-arras'
 const FORK_ADDON = 'groups/armsRaceTanks.js'
 const FORK_ADDON_FILE = 'server/lib/definitions/entityAddons/armsRace/tanks.js'
 const LEVEL_PER_TIER = 10
+const AUTO_PLACEHOLDER_GUNS = { pitcher: 'autoPitcher', cluster: 'autoCluster', projector: 'autoProjector', inception: 'autoInception' }
 
 const loadFork = function(offline) {
   const sha = SOURCES[FORK].sha
@@ -142,6 +143,29 @@ const gunPosition = function(position) {
   }
 }
 
+const finishPlaceholderTanks = function(table) {
+  const done = []
+  for(const name of Object.keys(AUTO_PLACEHOLDER_GUNS)) {
+    const own = table[name]
+    const donor = table[AUTO_PLACEHOLDER_GUNS[name]]
+    if(!own || !donor || !Array.isArray(own.GUNS) || !Array.isArray(donor.GUNS)) { continue }
+    let copied = 0
+    own.GUNS = own.GUNS.map(function(gun, i) {
+      if(gun.PROPERTIES && gun.PROPERTIES.SHOOT_SETTINGS) { return gun }
+      const source = donor.GUNS[i]
+      if(!source || !source.PROPERTIES || !source.PROPERTIES.SHOOT_SETTINGS) { return gun }
+      copied++
+      return Object.assign({}, gun, { PROPERTIES: source.PROPERTIES })
+    })
+    if(copied) {
+      own.UPGRADE_COLOR = undefined
+      own.UPGRADE_TOOLTIP = undefined
+      done.push(name)
+    }
+  }
+  return done
+}
+
 const completeGuns = function(table) {
   const converter = makeConverter(table, {})
   const templateOf = function(name, pick) {
@@ -226,6 +250,7 @@ const loadAll = async function(offline) {
   const fork = loadFork(offline)
   const forkReport = addForkTanks(osa.classTable, fork.classTable)
   const wikiReport = loadWikiTanks(osa)
+  finishPlaceholderTanks(osa.classTable)
   const completed = completeGuns(osa.classTable)
   return { osa, fork, forkReport, wikiReport, completed }
 }
