@@ -116,6 +116,11 @@ const app = function(req, res) {
         res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
         res.end(fs.readFileSync('./terms-of-service.html').toString());
         break;
+      case '/delete-account':
+        if(attackmode) { return blank() }
+        res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
+        res.end(fs.readFileSync('./delete-account.html').toString());
+        break;
       case '/script.js':
         res.writeHead(200, {'Content-Type': 'application/javascript', 'Cache-Control': 'no-cache'});
         res.end(getScript());
@@ -136,7 +141,7 @@ const app = function(req, res) {
           res.end('{}');
           break
         }
-        res.writeHead(200, {'Content-Type': 'application/json', 'Cache-Control': 'no-cache'});
+        res.writeHead(200, {'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'Access-Control-Allow-Origin': '*'});
         res.end(code.json);
         break
       }
@@ -154,7 +159,7 @@ const app = function(req, res) {
         break;
       case '/changelog':
         if(attackmode) { return blank() }
-        res.writeHead(200, {'Content-Type': 'text/plain'});
+        res.writeHead(200, {'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*'});
         res.end(cachedFiles.changelog);
         break;
       case '/leaderboard':
@@ -174,7 +179,7 @@ const app = function(req, res) {
         break;
       case '/account':
         if(attackmode) { return blank() }
-        res.writeHead(200, {'Content-Type': 'text/plain'});
+        res.writeHead(200, {'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*'});
         let u = params.u
         if(!u || u.length <= 0 || u.length > 30) {
           return res.end('{}')

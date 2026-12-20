@@ -1,19 +1,27 @@
       for(let i=dim.bullets.length-1;i>=0;i--) {
         let bullet = dim.bullets[i], tank = bullet.parent
+        let owner = dimension.bulletOwner(bullet)
+        let frozen = !!(owner && owner.frozen)
+        if(frozen) {
+          bullet.xv = 0
+          bullet.yv = 0
+        }
         bullet.x += bullet.xv
         bullet.y += bullet.yv
         let sin = Math.sin(bullet.d)
         let cos = Math.cos(bullet.d)
-        if(bullet.arrasTop >= 0) {
-          arrasPhysics.glide(bullet)
-        } else if((bullet.type === 1 || bullet.type === 2 || bullet.type === 3 || bullet.type === 4) && dim.friction) {
-          if(!dim.noFriction) {
-            bullet.xv *= dimension.power97
-            bullet.yv *= dimension.power97
+        if(!frozen) {
+          if(bullet.arrasTop >= 0) {
+            arrasPhysics.glide(bullet)
+          } else if((bullet.type === 1 || bullet.type === 2 || bullet.type === 3 || bullet.type === 4) && dim.friction) {
+            if(!dim.noFriction) {
+              bullet.xv *= dimension.power97
+              bullet.yv *= dimension.power97
+            }
           }
+          if(tank.passiveAbility) { abilities.bullet(bullet, tank) }
+          dimension.collideMatrix(bullet)
         }
-        if(tank.passiveAbility) { abilities.bullet(bullet, tank) }
-        dimension.collideMatrix(bullet)
         let object = bullet.collideObject = bullet.collideObject || {}
         object.x = bullet.x
         object.y = bullet.y
@@ -29,7 +37,7 @@
         viewObject.type = 'bullet'
         viewObject.str = 'bullets'
         viewObjects.push(viewObject)
-        if(bullet.auras) {
+        if(!frozen && bullet.auras) {
           for(let u=0,k=bullet.auras.length;u<k;u++) {
             let aura = bullet.auras[u]
             aura.gameSize = bullet.size * aura.auraSize
@@ -92,7 +100,7 @@
             bullet.remove()
           }
         }
-        if(bullet.turrets && bullet.turrets[0]) {
+        if(!frozen && bullet.turrets && bullet.turrets[0]) {
           for(let u=0,k=bullet.turrets.length;u<k;u++) {
             let turret = bullet.turrets[u]
 		  stats.detect.turretsTotal ++

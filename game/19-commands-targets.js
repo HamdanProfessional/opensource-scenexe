@@ -146,6 +146,17 @@
             if(n.startsWith(lower)) { starts.push(t) }
           }
           if(starts.length === 1) { return starts }
+          if(starts.length === 0) {
+            let otherStarts = []
+            for(let i=tanks.length-1;i>=0;i--) {
+              let t = tanks[i]
+              if(!t || (t.ws && t.ws.data && t.ws.data.isPlayer) || typeof t.name !== 'string' || !t.name) { continue }
+              let n = t.name.toLowerCase()
+              if(n === lower) { return [t] }
+              if(n.startsWith(lower)) { otherStarts.push(t) }
+            }
+            if(otherStarts.length === 1) { return otherStarts }
+          }
       }
     },
     parse: function(rule, data, tank, ctx) {

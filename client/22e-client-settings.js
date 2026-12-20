@@ -202,4 +202,9 @@
           }, 0)
         }
       }, true)
+      window.scenexeSettings = {
+        open: function() { show(true) },
+        close: function() { cancel() },
+        isOpen: function() { return open }
+      }
     }()

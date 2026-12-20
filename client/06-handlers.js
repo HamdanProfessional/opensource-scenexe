@@ -78,6 +78,21 @@
           if(data <= 15) {
             renderRestart.a3 = (16 - data) * (16 - data) / 16
           }
+        } else if(data[0] === 'deleteAccount') {
+          if(data[1] === true) {
+            try { delete localStorage.login } catch(e) {}
+            try { delete sessionStorage.login } catch(e) {}
+            game.login = false
+            game.loggedIn = false
+            game.pendingLogin = false
+            if(window.setAccountUI) { window.setAccountUI(false) }
+            accountFull.style.top = '-100%'
+            accountDark.style.opacity = 0
+            accountDark.style.pointerEvents = 'none'
+            render.addAnnouncement('Your account has been deleted.', 5000)
+          } else {
+            alert(data[2] || 'Could not delete account')
+          }
         } else if(data[0] === 'login') {
           let d = data[1]
           const accountHeader = function(title) {
@@ -166,7 +181,7 @@
               if(a) {
                 a = a.toLowerCase()
                 accountContent.innerHTML = accountHeader('Account') + '<div class="accEmpty">Loading...</div>'
-                fetch('/account?u='+encodeURIComponent(a)).then(x => x.json()).then(x => {
+                fetch(serverPath('/account?u='+encodeURIComponent(a))).then(x => x.json()).then(x => {
                   handle(x, true)
                 }).catch(function() {
                   accountContent.innerHTML = accountHeader('Account') + '<div class="accEmpty">Could not load that account</div>'
@@ -194,9 +209,21 @@
               `<div class="accSection">Achievements <span class="accCount">${d.achievements.length}</span></div>` +
               (j ? `<div class="accAchs">${j}</div>` : '<div class="accNone">No achievements yet</div>') +
               `<div class="accSection">Polygon Gallery</div>` +
-              (p ? `<div class="accPolys">${p}</div>` : '<div class="accNone">No polygons collected yet</div>')
+              (p ? `<div class="accPolys">${p}</div>` : '<div class="accNone">No polygons collected yet</div>') +
+              (!i_ ? '<div class="accDanger"><button class="menuBtn menuBtnSmall menuBtnSecondary" id="deleteMyAccount">Delete Account</button><div class="accDangerNote">This permanently removes your account, stats and achievements.</div></div>' : '')
             if(i_) {
               page.openAccount()
+            } else {
+              const del = document.getElementById('deleteMyAccount')
+              if(del) {
+                del.addEventListener('click', function() {
+                  if(!confirm('Permanently delete your account? This cannot be undone.')) { return }
+                  const pass = prompt('Enter your password to confirm deletion:')
+                  if(pass) {
+                    gameSend(gameCurrentServer.ws, ['deleteAccount', pass])
+                  }
+                })
+              }
             }
           }
           handle(d)

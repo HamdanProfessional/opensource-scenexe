@@ -121,6 +121,13 @@ const Accounts = {
     flushNow()
     return { success: true, account: wrap(a) }
   },
+  remove: function(username) {
+    const u = typeof username === 'string' ? username.toLowerCase() : ''
+    if(!store[u]) { return false }
+    delete store[u]
+    flushNow()
+    return true
+  },
   readUsername: function(a) {
     return a.username
   },

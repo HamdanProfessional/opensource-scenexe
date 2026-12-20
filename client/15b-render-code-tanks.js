@@ -6,7 +6,8 @@
         let retry = function() {
           setTimeout(function() { delete render.codeTanks[name] }, 30000)
         }
-        fetch('/tankcode?n=' + encodeURIComponent(name), { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null }).then(function(tree) {
+        const codeUrl = typeof serverPath === 'function' ? serverPath('/tankcode?n=' + encodeURIComponent(name)) : '/tankcode?n=' + encodeURIComponent(name)
+        fetch(codeUrl, { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null }).then(function(tree) {
           if(tree && Array.isArray(tree.render)) {
             render.codeTanks[name] = render.prepareCode(tree)
           } else {

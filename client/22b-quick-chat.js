@@ -159,4 +159,9 @@
       setInterval(function() {
         if(open && !inGame()) { setOpen(false) }
       }, 250)
+      window.scenexeQuickChat = {
+        open: function() { if(inGame()) { setOpen(true) } },
+        close: function() { setOpen(false) },
+        isOpen: function() { return open }
+      }
     }()

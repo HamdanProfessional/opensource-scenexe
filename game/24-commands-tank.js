@@ -326,5 +326,51 @@
           }
           args.parentPort.postMessage(['setRole', [account, role, ws.data.uid]])
         }]
+      ],
+      freeze: [
+        [[], function(data, tank, ws) {
+          commands.freezeTargets([tank], ws, true)
+        }],
+        [['targets'], function(data, tank, ws) {
+          commands.freezeTargets(data[0], ws, true)
+        }],
+        [['targets', 'string'], function(data, tank, ws) {
+          let str = data[1].toLowerCase()
+          let on = ['on', 'true', 'yes', 'freeze', '1'].indexOf(str) >= 0
+          let off = ['off', 'false', 'no', 'unfreeze', '0'].indexOf(str) >= 0
+          if(on || off) {
+            commands.freezeTargets(data[0], ws, on)
+          } else {
+            ws.sendPacket('announcement', `Usage: ${commands.info.freeze[2]}`)
+          }
+        }],
+        [['int'], function(data, tank, ws) {
+          let t = tank.dim.tanks.find(function(o) { return o.id === data[0] && o.alive })
+          if(!t) { return ws.sendPacket('announcement', `No tank with id ${data[0]}.`) }
+          commands.freezeTargets([t], ws, true)
+        }],
+        [['string'], function(data, tank, ws) {
+          let str = data[0].toLowerCase()
+          if(['on', 'true', 'yes', 'freeze', 'me', '1'].indexOf(str) >= 0) {
+            commands.freezeTargets([tank], ws, true)
+          } else if(['off', 'false', 'no', 'unfreeze', '0'].indexOf(str) >= 0) {
+            commands.freezeTargets([tank], ws, false)
+          }
+        }]
+      ],
+      fallen: [
+        [['targets'], function(data, tank, ws) {
+          commands.makeFallen(data[0], ws)
+        }],
+        [['int'], function(data, tank, ws) {
+          let t = tank.dim.tanks.find(function(o) { return o.id === data[0] && o.alive })
+          if(!t) { return ws.sendPacket('announcement', `No tank with id ${data[0]}.`) }
+          commands.makeFallen([t], ws)
+        }]
+      ],
+      summon: [
+        [['*'], function(data, tank, ws) {
+          commands.summon(tank, ws, data[0])
+        }]
       ]
     },

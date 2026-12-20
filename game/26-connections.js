@@ -78,6 +78,7 @@
             spectate.remove(ws)
             ws.timeStart = _performance.now()
             if(ws.data.tank === false && ws.data.waiting === false && data[1]) {
+              ws.data.isPlayer = true
               ws.sendPacket('waiting', [false])
               let radiant = 0
               const roll = Math.random()
@@ -182,7 +183,7 @@
               ws.data.respawnScore = 0
             }
           } else if(type === 'direction') {
-            if(ws.data.tank) {
+            if(ws.data.tank && !ws.data.tank.frozen) {
               if(data[1] === false) {
                 ws.data.tank.input.movement = [0, 0]
               } else if(data[1] >= 0 && data[1] <= 200) {
@@ -191,7 +192,7 @@
               }
             }
           } else if(type === 'd') {
-            if(ws.data.tank && Number.isFinite(data[1])) {
+            if(ws.data.tank && !ws.data.tank.frozen && Number.isFinite(data[1])) {
               ws.data.tank.d = ((data[1] % 200 + 200) % 200) / 100 * Math.PI
             }
           } else if(type === 'chat') {
@@ -268,16 +269,16 @@
               ws.data.tank.typing = data[1] ? true : false
             }
           } else if(type === 'passive') {
-            if(ws.data.tank) {
+            if(ws.data.tank && !ws.data.tank.frozen) {
               ws.data.tank.passive = data[1] ? true : false
             }
           } else if(type === 'firing') {
-            if(ws.data.tank) {
+            if(ws.data.tank && !ws.data.tank.frozen) {
               ws.data.tank.firing = (data[1] % 2 === 1) ? true : false
               ws.data.tank.droneControl = (data[1] < 2) ? false : true
             }
           } else if(type === 'controlPosition') {
-            if(ws.data.tank) {
+            if(ws.data.tank && !ws.data.tank.frozen) {
               let x = Number(data[1] && data[1][0])
               let y = Number(data[1] && data[1][1])
               if(Number.isFinite(x) && Number.isFinite(y)) {
@@ -357,9 +358,9 @@
               }
             }
           } else if(type === 'upgradeAbility') {
-            if(ws.data.tank) { abilities.choose(ws.data.tank, data[1]) }
+            if(ws.data.tank && !ws.data.tank.frozen) { abilities.choose(ws.data.tank, data[1]) }
           } else if(type === 'useAbility') {
-            if(ws.data.tank) { abilities.use(ws.data.tank, _performance.now()) }
+            if(ws.data.tank && !ws.data.tank.frozen) { abilities.use(ws.data.tank, _performance.now()) }
           } else if(type === 'editTank') {
             let t = ws.data.tank
             if(t && t.dim && t.dim.applyEdit) {

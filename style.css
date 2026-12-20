@@ -503,6 +503,20 @@ button {
   color: rgb(190, 190, 190);
   padding: 80px 0;
 }
+.accDanger {
+  margin: 28px 0 20px;
+  padding-top: 20px;
+  border-top: 4px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+.accDanger .menuBtn {
+  background: #7c2626;
+}
+.accDangerNote {
+  margin-top: 8px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.65);
+}
 .accProfile {
   margin: 22px 0 18px;
   padding: 18px 24px;
@@ -1269,6 +1283,28 @@ button {
 #panel {
   background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.12) 60%, rgba(0, 0, 0, 0.35) 100%);
   transition: none;
+}
+#legalLinks {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+#legalLinks a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+#legalLinks a:active {
+  color: #fff;
 }
 #title {
   position: absolute;

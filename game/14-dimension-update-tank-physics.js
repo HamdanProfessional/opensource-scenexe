@@ -31,16 +31,18 @@
       for(let i=dim.tanks.length-1;i>=0;i--) {
         let tank = dim.tanks[i]
 
-        if(dim.wrap) {
-          dimension.wrap(tank, dim.mapSize)
-        } else dimension.confine(tank, dim.mapSize - (tank.size < 2 * dimension.clipSize ? tank.size / 2 : tank.size - dimension.clipSize), (dim.mapSizeSpeed > 0) ? (dim.mapSize > dim._mapSize ? dim.mapSizeSpeed : -dim.mapSizeSpeed) : 0)
+        if(!tank.frozen) {
+          if(dim.wrap) {
+            dimension.wrap(tank, dim.mapSize)
+          } else dimension.confine(tank, dim.mapSize - (tank.size < 2 * dimension.clipSize ? tank.size / 2 : tank.size - dimension.clipSize), (dim.mapSizeSpeed > 0) ? (dim.mapSize > dim._mapSize ? dim.mapSizeSpeed : -dim.mapSizeSpeed) : 0)
+        }
         tank.prevInBase = tank.inBase
         tank.inBase = false
         let closestObject = false
         if(tank.detector && tank.detector.closestObject) {
           closestObject = tank.detector.closestObject
         }
-        if(tank.ai === 'peacekeeper') {
+        if(!tank.frozen && tank.ai === 'peacekeeper') {
           let closestObject = tank.detector.closestTank
           if(closestObject && (closestObject.x >= 0 || closestObject.x <= 0) && (closestObject.y >= 0 || closestObject.y <= 0)) {
             tank.mousePosition = [closestObject.x, closestObject.y]
@@ -81,7 +83,7 @@
           if(tank.aiRam) {
             tank.firing = true
           }
-        } else if(tank.ai === 'fallen') {
+        } else if(!tank.frozen && tank.ai === 'fallen') {
           tank.passive = false
           let bodyUpgrades = tankData.bodyUpgradeMap[tank.body], weaponUpgrades = tankData.weaponUpgradeMap[tank.weapon]
 
@@ -189,6 +191,7 @@
             tank.firing = true
           }
         }
+        if(!tank.frozen) {
         for(let u=0,k=tank._turrets.length;u<k;u++) {
           let turret = tank._turrets[u]
           dimension.updateTurret(turret, tank, tank)
@@ -330,6 +333,7 @@
               barrel.current = max
             }
           }
+        }
         }
         if(tank.health <= 0) {
           let v = true, r = true

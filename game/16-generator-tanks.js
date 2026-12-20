@@ -422,6 +422,7 @@
         passive: data.passive || false,
         invincible: ('invincible' in data ? data.invincible : true),
         invincibleTime: _performance.now() + 30000,
+        frozen: false,
         weapon: data.weapon || 'node',
         body: data.body || 'base',
         physics: data.physics === 'arras' ? 'arras' : '',

@@ -170,6 +170,7 @@
             editTank: 18,
             upgradeAbility: 19,
             useAbility: 20,
+            deleteAccount: 21,
           }
         }
         for(let p in k.send) {

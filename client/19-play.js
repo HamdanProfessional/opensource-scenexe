@@ -41,7 +41,10 @@
     })
     const play = function() {
       if(page.state.inGame === false && page.state.sentConnecting === false) {
-        if(mobile) {
+        if(document.activeElement && document.activeElement.blur) {
+          document.activeElement.blur()
+        }
+        if(mobile && !appMode) {
           try {
             document.documentElement.requestFullscreen()
           } catch(e) {}
@@ -82,7 +85,10 @@
     username.addEventListener('input', function() {
       localStorage.username = username.value
     })
-    window.onerror = function(e) { alert(e) }
+    window.onerror = function(e) {
+      if(appMode) { return console.error(e) }
+      alert(e)
+    }
     window.addEventListener('resize', render.resize)
     document.addEventListener('keydown', game.keydown)
     document.addEventListener('keyup', game.keyup)
@@ -95,7 +101,7 @@
         return false
       }
     }
-    fetch('changelog').then(x => x.text()).then(x => {
+    fetch(serverPath('/changelog')).then(x => x.text()).then(x => {
       let entries = []
       let s = x.split('\n')
       let c = false
@@ -161,7 +167,7 @@
         page.openChangelog()
       })
       changelog.appendChild(ldiv)
-    })
+    }).catch(function() {})
     changelogBack.addEventListener('click', function(e) {
       if(!trusted(e)) { return }
       changelogFull.style.top = '-100%'
@@ -188,6 +194,18 @@
         return null
       }
     }, true)
+    const legalLinks = document.getElementById('legalLinks')
+    if(legalLinks) {
+      legalLinks.addEventListener('click', function(e) {
+        const a = e.target.closest('[data-legal]')
+        if(!a) { return }
+        const kind = a.dataset.legal
+        const conf = window.SCENEXE_CONFIG || {}
+        const target = kind === 'privacy' ? 'privacy-policy' : kind === 'terms' ? 'terms-of-service' : 'delete-account'
+        const key = kind === 'delete' ? 'deleteAccount' : kind
+        window.openExternalLink(conf[key] || serverPath('/' + target))
+      })
+    }
     contactSubmit.addEventListener('click', function(e) {
       if(!trusted(e)) { return }
       contactContent.value = ''

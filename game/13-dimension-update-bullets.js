@@ -1,5 +1,12 @@
       for(let i=dim.bullets.length-1;i>=0;i--) {
         let bullet = dim.bullets[i], tank = bullet.parent
+        let owner = dimension.bulletOwner(bullet)
+        if(owner && owner.frozen) {
+          bullet.xv = 0
+          bullet.yv = 0
+          if(bullet.dying) { bullet.remove() }
+          continue
+        }
         if(bullet.arrasTop >= 0) {
           arrasPhysics.update(bullet)
         }

@@ -16,7 +16,8 @@
       const list = root.querySelector('#sbList')
       const address = root.querySelector('#sbAddress')
       const note = root.querySelector('#sbNote')
-      const here = location.host.toLowerCase()
+      let here = location.host.toLowerCase()
+      try { here = new URL(gameCurrentServer.address).host.toLowerCase() } catch(e) {}
 
       const validAddress = function(a) {
         return /^[a-z0-9.-]{1,100}(:\d{1,5})?$/i.test(a)
@@ -29,6 +30,11 @@
         }
         if(a === here) {
           show(false)
+          return
+        }
+        if(appMode) {
+          try { localStorage.scenexeServer = a } catch(e) {}
+          location.reload()
           return
         }
         location.href = `http://${a}/`
@@ -58,7 +64,7 @@
       const load = function() {
         list.textContent = ''
         note.textContent = 'Loading servers...'
-        fetch('/servers', { cache: 'no-store' }).then(function(r) { return r.json() }).then(function(servers) {
+        fetch(serverPath('/servers'), { cache: 'no-store' }).then(function(r) { return r.json() }).then(function(servers) {
           list.textContent = ''
           if(!Array.isArray(servers) || !servers.length) {
             note.textContent = 'No servers are listed right now.'

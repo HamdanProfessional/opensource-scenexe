@@ -1,0 +1,428 @@
+/* Android app shell and touch layout. Loaded after style.css. */
+
+html, body {
+  height: 100%;
+  overscroll-behavior: none;
+  background: #0b0f14;
+}
+
+body.is-app {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+body.is-app * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.is-app input,
+body.is-app textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* The game draws under the notch, but menus stay inside the safe area. */
+#overlay2, #modals {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  box-sizing: border-box;
+}
+
+/* Touch buttons shown during a match. */
+#mobileBar {
+  position: fixed;
+  z-index: 18;
+  top: calc(8px + env(safe-area-inset-top));
+  left: calc(86px + env(safe-area-inset-left));
+  transform: none;
+  display: none;
+  gap: 10px;
+  pointer-events: none;
+}
+
+#mobileBar.on {
+  display: flex;
+}
+
+.mobileIconBtn {
+  pointer-events: auto;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 24, 30, 0.72);
+  border: 3px solid rgba(0, 0, 0, 0.22);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+  color: #fff;
+  touch-action: manipulation;
+}
+
+.mobileIconBtn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.08);
+}
+
+.mobileIconBtn svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
+}
+
+#mobileMenu {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.58);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#mobileMenu.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+#mobileMenuCard {
+  width: min(380px, calc(100vw - 32px));
+  max-height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(38, 44, 54, 0.98), rgba(18, 22, 28, 0.98));
+  border: 4px solid #000;
+  border-radius: 16px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.35), 0 22px 50px rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.16);
+}
+
+#mobileMenuTitle {
+  padding: 0 0 4px;
+  font-size: 23px;
+  font-weight: 900;
+  color: #fff;
+  text-align: center;
+  text-shadow: -2px -2px 0 #000, 0 -2px 0 #000, 2px -2px 0 #000, 2px 0 0 #000, 2px 2px 0 #000, 0 2px 0 #000, -2px 2px 0 #000, -2px 0 0 #000;
+}
+
+#mobileMenuCard button {
+  width: 100%;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(#3d4652, #2b323b);
+  border: 3px solid #000;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+  touch-action: manipulation;
+}
+
+#mobileMenuCard button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.08);
+}
+
+#mobileMenuCard button.danger {
+  background: linear-gradient(#a63c3c, #7c2626);
+}
+
+/* Main menu legal links. */
+#legalLinks {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+
+#legalLinks a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+#legalLinks a:active {
+  color: #fff;
+}
+
+/* Make the on-screen menus readable on phone-sized screens. */
+@media (max-width: 1100px) {
+  :root {
+    --mw: min(420px, 62vw);
+  }
+
+  #abilityButton {
+    left: auto;
+    right: calc(10px + env(safe-area-inset-right));
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    width: 118px;
+    height: 118px;
+    border-radius: 18px;
+    border-width: 7px;
+  }
+  #abilityButton .abilityKey {
+    left: 8px;
+    font-size: 24px;
+  }
+  #abilityButton .abilityTime {
+    font-size: 42px;
+  }
+
+  /* Main menu: a plain CSS layout instead of the 1920x1080 virtual canvas. */
+  #title {
+    top: 4px;
+    font-size: clamp(28px, 4.4vw, 40px);
+  }
+  #menuVersion {
+    top: calc(4px + clamp(32px, 4.8vw, 46px));
+    font-size: clamp(10px, 1.3vw, 15px);
+  }
+  #changelog {
+    display: none;
+  }
+  #serverSelectTitle {
+    top: 17vh;
+    transform: translate(-50%, 0);
+    font-size: clamp(15px, 2vw, 22px);
+  }
+  #serverSelect {
+    top: 23.5vh;
+    transform: translate(-50%, 0);
+    width: var(--mw);
+    height: clamp(50px, 8vh, 68px);
+  }
+  #serverSelectSlide {
+    top: 5px;
+    font-size: clamp(18px, 2.2vw, 24px);
+    -webkit-text-stroke: 4px #000;
+  }
+  #serverSelectLower {
+    height: 40%;
+  }
+  #serverSelectLowerText {
+    font-size: clamp(9px, 1.05vw, 12px);
+    -webkit-text-stroke: 2px #000;
+  }
+
+  #serverSelectRightOuter, #serverSelectLeftOuter {
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: clamp(26px, 3vw, 38px);
+    width: 34px;
+    height: 44px;
+  }
+  .abilityUpgrades {
+    margin-top: 58px;
+  }
+  #serverSelectLeftOuter { left: 6px; }
+  #serverSelectRightOuter { right: 6px; }
+  #playMenu {
+    top: 36vh;
+    width: var(--mw);
+    height: clamp(38px, 6vh, 50px);
+    transform: translate(-50%, 0);
+  }
+  #name {
+    padding: 0 10px;
+    font-size: clamp(13px, 1.5vw, 18px);
+    border-width: 3px;
+  }
+  #playButton {
+    padding: 0 14px;
+    font-size: clamp(16px, 1.9vw, 22px);
+    border-width: 3px;
+  }
+  #tankMode {
+    top: calc(100% + 7px);
+    width: var(--mw);
+    padding: 3px;
+  }
+  .tankModeOption {
+    padding: 4px 6px;
+    font-size: clamp(9px, 1.05vw, 13px);
+  }
+  #menuButtons {
+    top: 55vh;
+    width: var(--mw);
+    transform: translate(-50%, 0);
+    gap: 8px;
+  }
+  #menuButtons .menuBtn {
+    padding: 6px 6px;
+    font-size: clamp(11px, 1.35vw, 16px);
+    border-width: 3px;
+    border-radius: 10px;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.18);
+  }
+  #discordButton, #serversButton, #githubButton, #skinsButton {
+    top: min(66vh, calc(100% - 96px));
+    width: calc(var(--mw) / 2 - 4px);
+    height: clamp(28px, 4.4vh, 38px);
+    padding: 0;
+    font-size: clamp(10px, 1.2vw, 14px);
+    line-height: 1;
+    text-align: center;
+    border-width: 3px;
+    border-radius: 10px;
+    transform: none;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.16);
+  }
+  #discordButton { left: calc(50% - var(--mw) / 2); }
+  #serversButton { left: calc(50% + 4px); }
+  #githubButton {
+    left: calc(50% - var(--mw) / 2);
+    top: calc(min(66vh, calc(100% - 96px)) + clamp(32px, 5vh, 42px));
+  }
+  #skinsButton {
+    left: calc(50% + 4px);
+    top: calc(min(66vh, calc(100% - 96px)) + clamp(32px, 5vh, 42px));
+  }
+  #discordButton:hover, #serversButton:hover, #githubButton:hover, #skinsButton:hover,
+  #discordButton:active, #serversButton:active, #githubButton:active, #skinsButton:active {
+    transform: none;
+  }
+  #connectingSmall {
+    top: 47%;
+    font-size: clamp(20px, 3vw, 30px);
+  }
+  #legalLinks {
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    font-size: clamp(9px, 1.1vw, 13px);
+  }
+
+  /* HUD: keep it legible without covering the play area. */
+  #leaderboard {
+    zoom: 1.55;
+    right: 6px;
+    top: 6px;
+  }
+  #statUpgradesLeft, #statUpgradesRight {
+    zoom: 1.35;
+  }
+  .leaderboardText {
+    font-size: 12px;
+    line-height: 1;
+    padding-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #tankName {
+    bottom: 118px;
+    font-size: 68px;
+  }
+  #tankLevel {
+    bottom: 88px;
+    font-size: 26px;
+  }
+  #tankScore {
+    bottom: 60px;
+  }
+  #tankPartialLevel {
+    bottom: 20px;
+  }
+  #mapCanvas {
+    width: 140px;
+    height: 140px;
+    top: 8px;
+    left: 8px;
+  }
+  #coords {
+    font-size: 16px;
+  }
+
+  /* Modals use desktop widths; fit them to the screen. */
+  #tips, #changelogFull, #accountFull, #contact, #disconnect {
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+    max-width: none;
+  }
+  #tipsTitle, #changelogTitle, #contactTitle, #disconnectTitle {
+    top: 10px;
+    font-size: clamp(18px, 2.4vw, 26px);
+  }
+  #tipsContent, #changelogContent {
+    top: 52px;
+    width: calc(100% - 16px);
+    height: calc(100% - 104px);
+    padding: 6px 14px;
+    font-size: clamp(12px, 1.5vw, 17px);
+  }
+  #tipsContent .radiantColor {
+    font-size: clamp(15px, 1.8vw, 21px);
+  }
+  #tipsTipContent hr {
+    margin: 10px 0;
+  }
+  #accountContent {
+    top: 10px;
+    width: calc(100% - 16px);
+    height: calc(100% - 74px);
+  }
+  #contact {
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+  }
+  #contactContent {
+    width: calc(100% - 32px);
+    height: calc(100% - 150px);
+    max-height: 48vh;
+    margin: 10px 16px;
+    box-sizing: border-box;
+    font-size: 15px;
+  }
+  #disconnect {
+    width: min(520px, calc(100% - 24px));
+    height: auto;
+    min-height: 190px;
+    padding-bottom: 24px;
+  }
+  #disconnectTitle { position: static; margin-top: 18px; }
+  #disconnectText { position: static; width: auto; margin: 20px 18px; transform: none; font-size: 16px; }
+  #disconnectReload { position: static; display: block; margin: 0 auto; font-size: 18px; }
+  #howToPlay {
+    position: fixed;
+    top: calc(6px + env(safe-area-inset-top));
+    right: calc(6px + env(safe-area-inset-right));
+    bottom: auto;
+    left: auto;
+    font-size: 11px;
+    padding: 6px 9px;
+    border-width: 3px;
+    border-radius: 8px;
+  }
+  #authForm {
+    padding: 14px 16px;
+    gap: 8px;
+    width: min(380px, calc(100% - 20px));
+  }
+  #authTitle { font-size: 24px; }
+  .authInput { height: 36px; font-size: 15px; }
+  #authRow .menuBtn { font-size: 15px; padding: 6px 14px; }
+}

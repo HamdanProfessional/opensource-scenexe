@@ -30,6 +30,7 @@ const anticheat = (function() {
     editTank: [30, 90],
     upgradeAbility: [10, 30],
     useAbility: [10, 30],
+    deleteAccount: [1, 3],
   }
 
   const bigPackets = { editTank: Infinity, joinGame: 8192 }
@@ -68,6 +69,7 @@ const anticheat = (function() {
     editTank: v => isPlainObject(v),
     upgradeAbility: v => isString(v, 30),
     useAbility: v => v == null,
+    deleteAccount: v => isString(v, 200),
   }
 
   const kicks = {}

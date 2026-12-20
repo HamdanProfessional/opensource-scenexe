@@ -23,6 +23,41 @@
         }
         return false
       })(),
+      blockedUsers: (function() {
+        try {
+          const a = JSON.parse(localStorage.blockedUsers || '[]')
+          return Array.isArray(a) ? a.filter(x => typeof x === 'string').map(x => x.toLowerCase()) : []
+        } catch(e) { return [] }
+      })(),
+      block: function(name) {
+        name = String(name || '').trim().toLowerCase().slice(0, 50)
+        if(!name) { return false }
+        if(game.blockedUsers.indexOf(name) < 0) {
+          game.blockedUsers.push(name)
+          try { localStorage.blockedUsers = JSON.stringify(game.blockedUsers) } catch(e) {}
+        }
+        for(const tank of (gameData.tanks || [])) {
+          if(tank && String(tank.name || '').toLowerCase() === name) {
+            tank.chat = []
+            tank.typing = false
+            tank.typingFade = 0
+          }
+        }
+        render.addAnnouncement(`Blocked ${name}. Their chat is now hidden.`, 3500)
+        return true
+      },
+      unblock: function(name) {
+        name = String(name || '').trim().toLowerCase().slice(0, 50)
+        const i = game.blockedUsers.indexOf(name)
+        if(i >= 0) {
+          game.blockedUsers.splice(i, 1)
+          try { localStorage.blockedUsers = JSON.stringify(game.blockedUsers) } catch(e) {}
+          render.addAnnouncement(`Unblocked ${name}.`, 3000)
+          return true
+        }
+        render.addAnnouncement(`${name || 'That player'} is not blocked.`, 3000)
+        return false
+      },
       lastSendPing: 0,
       packetSizes: [],
       getDist: function(a, b, c, d) {
@@ -453,6 +488,14 @@
                   }
                 } if(text === '/debug') {
                   toggleDebug()
+                } else if(text === '/block' || text.startsWith('/block ')) {
+                  const name = text.slice(6).trim()
+                  if(!name) { render.addAnnouncement('Use /block <player>', 3000) }
+                  else { game.block(name) }
+                } else if(text === '/unblock' || text.startsWith('/unblock ')) {
+                  game.unblock(text.slice(8).trim())
+                } else if(text === '/blocked') {
+                  render.addAnnouncement(game.blockedUsers.length ? `Blocked: ${game.blockedUsers.join(', ')}` : 'You have not blocked anyone.', 4000)
                 } else {
                   gameSend(gameCurrentServer.ws, ['chat', text])
                 }

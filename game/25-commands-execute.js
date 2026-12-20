@@ -54,6 +54,9 @@
       boss:            ['admin',  'World',      '/boss [boss] [count] [x y | target]', 'Spawns bosses at your mouse, e.g. /boss frost titan, /boss colossus 3 or /boss rank2.'],
       bosses:          ['admin',  'World',      '/bosses [family | here]',         'Lists the bosses, one family, or the ones alive here.'],
       becomeboss:      ['admin',  'Tank',       '/becomeboss [target] <boss>',     'Turns into a boss, e.g. /becomeboss frosttitan or /becomeboss magma.', 1],
+      freeze:          ['admin',  'Tank',       '/freeze <target> [on|off]',       'Freezes tanks, bots and AIs, along with all their drones, minions and turrets.', 1],
+      fallen:          ['admin',  'Tank',       '/fallen <target>',                'Turns players or bots into Fallen AI that move and fight on their own.', 1],
+      summon:          ['admin',  'World',      '/summon <name>',                  'Spawns a boss or AI, e.g. /summon AbyssGuardian, Abyssling or Peacekeeper 1-4.'],
       tankcode:        ['admin',  'Tank',       '/tankcode [target] [code]',       'Turns into a tank from a tank code file. No code lists them.', 1],
       polygon:         ['admin',  'World',      '/polygon <sides> [count] [x y]',  'Spawns polygons.'],
       polyhedra:       ['admin',  'World',      '/polyhedra <1-5> [count] [x y]',  'Spawns polyhedra.'],
@@ -334,6 +337,188 @@
       }
       ws.sendPacket('announcement', changed ? `Now ${dim.bodies[id].name} (${id.slice(5)}).` : 'No tank was changed.')
     },
+    freezeTargets: function(targets, ws, on) {
+      on = on !== false
+      let count = 0
+      for(let i=targets.length-1;i>=0;i--) {
+        let t = targets[i]
+        if(!t || t.objectType !== 'tank' || t.alive === false) { continue }
+        if(on) {
+          if(!t.frozen) {
+            t.frozen = true
+            t.frozenX = t.x
+            t.frozenY = t.y
+            t.frozenD = t.d
+            t.xv = 0
+            t.yv = 0
+            if(t.input) { t.input.movement = [0, 0] }
+            t.firing = false
+            t.droneControl = false
+            t.controlPosition = [0, 0]
+          }
+        } else if(t.frozen) {
+          t.frozen = false
+          delete t.frozenX
+          delete t.frozenY
+          delete t.frozenD
+          if(t.input) { t.input.movement = [0, 0] }
+        }
+        t.dim.updatedTanks[t.id] = t
+        count ++
+      }
+      if(!ws || !ws.sendPacket) { return }
+      if(!count) {
+        ws.sendPacket('announcement', on ? 'No tanks to freeze there.' : 'No tanks to unfreeze there.')
+      } else {
+        ws.sendPacket('announcement', `${on ? 'Frozen' : 'Unfrozen'} ${count} tank${count === 1 ? '' : 's'}.`)
+      }
+    },
+    makeFallen: function(targets, ws) {
+      let count = 0, names = []
+      for(let i=targets.length-1;i>=0;i--) {
+        let t = targets[i]
+        if(!t || t.objectType !== 'tank' || t.alive === false) { continue }
+        let oldWs = t.ws
+        if(oldWs && oldWs.data && oldWs.data.isPlayer) {
+          let stats = [
+            Math.round(t.score || 0),
+            t.level || 0,
+            Math.max(0, Math.floor((Date.now() - (t.spawnedAt || Date.now())) / 1000)),
+            t.kills || 0
+          ]
+          oldWs.data.respawnScore = 0
+          oldWs.data.waiting = false
+          oldWs.data.tank = false
+          oldWs.data.isPlayer = false
+          if(oldWs.sendPacket) { oldWs.sendPacket('death', [['Fallen'], 0, stats]) }
+          t.ws = { data: { commands: {}, isPlayer: false }, sendPacket: function() {} }
+        } else if(t.ws && t.ws.data) {
+          t.ws.data.isPlayer = false
+          t.ws.accountName = false
+          t.ws.accountData = false
+        } else {
+          t.ws = { data: { commands: {}, isPlayer: false }, sendPacket: function() {} }
+        }
+        t.ws.data.tank = t
+        t.ws.data.isPlayer = false
+        t.ws.accountName = false
+        t.ws.accountData = false
+        t.team = 7
+        t.aiInput = t.ai = 'fallen'
+        t.aiRam = false
+        t.frozen = false
+        delete t.frozenX
+        delete t.frozenY
+        delete t.frozenD
+        t.passive = false
+        t.name = `Fallen ${t.weapon && t.weapon[0] ? t.weapon[0].toUpperCase() + t.weapon.slice(1) : '???'}-${t.body && t.body[0] ? t.body[0].toUpperCase() + t.body.slice(1) : '???'}`
+        t.dim.updatedTanks[t.id] = t
+        if(t.update) { t.update() }
+        count ++
+        names.push(t.name)
+      }
+      if(!ws || !ws.sendPacket) { return }
+      if(!count) {
+        ws.sendPacket('announcement', 'No tanks to turn into a fallen there.')
+      } else if(count === 1) {
+        ws.sendPacket('announcement', `${names[0]} is now a Fallen.`)
+      } else {
+        ws.sendPacket('announcement', `${count} tanks are now Fallen.`)
+      }
+    },
+    summonBrain: function(tank) {
+      if(!tank || !tank.alive || tank.frozen || !tank.dim) { return }
+      let dim = tank.dim, target = false, best = Infinity
+      for(let i=dim.tanks.length-1;i>=0;i--) {
+        let t = dim.tanks[i]
+        if(t === tank || !t.alive || t.static || t.invisible || t.team === tank.team) { continue }
+        if(dimension.isSameTeam(t, tank)) { continue }
+        let dx = t.x - tank.x, dy = t.y - tank.y, d = dx * dx + dy * dy
+        if(d < best) {
+          best = d
+          target = t
+        }
+      }
+      if(!target) {
+        tank.firing = false
+        if(tank.input) { tank.input.movement = [0, 0] }
+        return
+      }
+      let dx = target.x - tank.x, dy = target.y - tank.y
+      let dist = Math.sqrt(dx * dx + dy * dy) || 1
+      tank.firing = true
+      tank.d = dimension.averageAngles(tank.d, Math.atan2(-dx, dy), dimension.smooth(2))
+      let gap = (tank.size || 30) + (target.size || 30) + 150
+      if(dist > gap) {
+        tank.input.movement = [dx / dist, dy / dist]
+      } else if(dist < gap * 0.6) {
+        tank.input.movement = [-dx / dist, -dy / dist]
+      } else {
+        tank.input.movement = [0, 0]
+      }
+    },
+    summon: function(tank, ws, text) {
+      let raw = String(text || '').trim()
+      if(!raw) { return ws.sendPacket('announcement', `Usage: ${commands.info.summon[2]}`) }
+      let dim = tank.dim
+      let pos = tank.mousePosition && isFinite(tank.mousePosition[0]) && isFinite(tank.mousePosition[1]) ? [tank.mousePosition[0], tank.mousePosition[1]] : [tank.x, tank.y]
+      let spawnAi = function(name, weapon, body, score, extra) {
+        if(!(weapon in dim.weapons) || !(body in dim.bodies)) {
+          ws.sendPacket('announcement', `This dimension has no ${name}.`)
+          return false
+        }
+        let ai = extra && extra.ai === 'peacekeeper' ? 'peacekeeper' : function() { commands.summonBrain(created) }
+        var created = generator.tank({
+          dim: dim,
+          x: pos[0],
+          y: pos[1],
+          name: name,
+          weapon: weapon,
+          body: body,
+          score: score,
+          radiant: extra && extra.radiant !== undefined ? extra.radiant : 1,
+          team: extra && extra.team !== undefined ? extra.team : 8,
+          invincible: false,
+          exactDeathScore: !!(extra && extra.exactDeathScore),
+          ai: ai
+        })
+        return created
+      }
+      let key = raw.toLowerCase().replace(/[\s_-]+/g, '')
+      let special = false
+      let pk = /^peacekeeper([0-4])?$/.exec(key)
+      if(pk) {
+        let n = pk[1] !== undefined ? Number(pk[1]) : 1
+        special = {
+          name: `Peacekeeper ${n}`,
+          weapon: `peacekeeper${n}`,
+          body: `peacekeeper${n}`,
+          score: 387096774 * Math.pow(15.5, n),
+          exactDeathScore: true,
+          ai: 'peacekeeper'
+        }
+      } else if(key === 'abyssguardian' || key === 'guardian') {
+        special = { name: 'Abyss Guardian', weapon: 'abyssGuardian', body: 'abyssGuardian', score: 1e12 }
+      } else if(key === 'abyssling' || key === 'abysslingguardian') {
+        special = { name: 'Abyssling', weapon: 'abyssling', body: 'abyssling', score: 1e9 }
+      } else if(key === 'voidling' || key === 'thedarkness' || key === 'darkness') {
+        special = { name: '[THE DARKNESS]', weapon: 'voidling', body: 'voidling', score: 1e12 }
+      }
+      if(special) {
+        let created = spawnAi(special.name, special.weapon, special.body, special.score, special)
+        if(created) { ws.sendPacket('announcement', `Summoned ${created.name}.`) }
+        return
+      }
+      if(generator.bossMatches(raw).length > 0) {
+        let id = generator.findBoss(raw)
+        if(id) {
+          let b = generator.boss(dim, id, pos[0], pos[1])
+          ws.sendPacket('announcement', `Summoned ${b.name}.`)
+          return
+        }
+      }
+      ws.sendPacket('announcement', `There is no boss or AI called '${raw}'. Type /summon AbyssGuardian, Abyssling, Peacekeeper 1-4, Voidling, or a boss name.`)
+    },
     setLevel: function(tank, level) {
       level = Math.max(1, Math.min(300, Math.floor(level)))
       tank.rScore = tank.score = level > 1 ? Math.ceil(500 * (Math.pow(1.2, level - 1) - 1)) : 0
@@ -410,7 +595,7 @@
     execute: function(message, tank, ws, override, verify) {
       let i = message.indexOf(';'), nextExecute = ''
       if(i >= 0) {
-        nextExecute = message.slice(i + 1).trimStart()
+        nextExecute = message.slice(i + 1).replace(/^[\s;]+/, '')
         message = message.slice(0, i)
       }
       let rr = (function() {

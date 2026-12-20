@@ -2,6 +2,18 @@
       for(let i=dim.tanks.length-1;i>=0;i--) {
         let tank = dim.tanks[i]
 
+        if(tank.frozen) {
+          if(tank.frozenX === tank.frozenX && tank.frozenX !== undefined) { tank.x = tank.frozenX }
+          if(tank.frozenY === tank.frozenY && tank.frozenY !== undefined) { tank.y = tank.frozenY }
+          if(tank.frozenD === tank.frozenD && tank.frozenD !== undefined) { tank.d = tank.frozenD }
+          tank.xv = 0
+          tank.yv = 0
+          tank.input.movement = [0, 0]
+          tank.firing = false
+          tank.droneControl = false
+          tank.controlPosition = [0, 0]
+        }
+
         tank.timeExisted += dimension.tickTime
 
         if(!(tank.score >= 0)) {
@@ -23,7 +35,7 @@
 	      if(tank.celestial) { celestials.push(tank) }
 	      if(tank.ws && tank.ws.data && tank.ws.data.isPlayer) { players ++ }
 
-        if(tank.ai && typeof tank.ai === 'function') {
+        if(!tank.frozen && tank.ai && typeof tank.ai === 'function') {
           try {
             tank.ai({
               now: now,
@@ -56,11 +68,13 @@
           tank.setMaxHealth(maxHealth)
         }
 
-        tank.mousePosition[0] = tank.x + tank.controlPosition[0]
-        tank.mousePosition[1] = tank.y + tank.controlPosition[1]
-        tank.smoothMousePosition[0] = (tank.smoothMousePosition[0] + tank.mousePosition[0]) / 2
-        tank.smoothMousePosition[1] = (tank.smoothMousePosition[1] + tank.mousePosition[1]) / 2
-        dimension.collideMatrix(tank)
+        if(!tank.frozen) {
+          tank.mousePosition[0] = tank.x + tank.controlPosition[0]
+          tank.mousePosition[1] = tank.y + tank.controlPosition[1]
+          tank.smoothMousePosition[0] = (tank.smoothMousePosition[0] + tank.mousePosition[0]) / 2
+          tank.smoothMousePosition[1] = (tank.smoothMousePosition[1] + tank.mousePosition[1]) / 2
+          dimension.collideMatrix(tank)
+        }
         if(tank.dragTarget) {
           for(let i=tank.dragTarget.length-1;i>=0;i--) {
             let o = tank.dragTarget[i]
@@ -145,15 +159,20 @@
           speed *= Math.pow(dim.sizeScale / 1.01, tank.level)
         }
 
-        if(tank.physics === 'arras') {
-          arrasPhysics.move(tank)
-          if(!tank.static) { arrasPhysics.applyRecoil(tank) }
+        if(!tank.frozen) {
+          if(tank.physics === 'arras') {
+            arrasPhysics.move(tank)
+            if(!tank.static) { arrasPhysics.applyRecoil(tank) }
+          } else {
+            tank.xv = tank.xv * p + dimension.tickMultiplier * tank.input.movement[0] * speed
+            tank.yv = tank.yv * p + dimension.tickMultiplier * tank.input.movement[1] * speed
+          }
         } else {
-          tank.xv = tank.xv * p + dimension.tickMultiplier * tank.input.movement[0] * speed
-          tank.yv = tank.yv * p + dimension.tickMultiplier * tank.input.movement[1] * speed
+          tank.xv = 0
+          tank.yv = 0
         }
         arrasPhysics.updateStealth(tank)
-        if(tank.cloakTime) { abilities.cloak(tank, now) }
+        if(!tank.frozen && tank.cloakTime) { abilities.cloak(tank, now) }
         if(options.recordDirection) {
           tank._d.push((Math.round(tank.d / Math.PI * 1000) % 2000 + 2000) % 2000)
         }

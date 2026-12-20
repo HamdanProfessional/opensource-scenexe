@@ -613,12 +613,13 @@
           if(tank.invisible || !render.chat) {
             continue
           }
-          if(render.chatBox && (tank === gameData.me && render.typing || !gameData.me && game.spectate && tank.id === game.spectate[0] && document.activeElement === chat)) {
+          const blockedChat = tank !== gameData.me && game.blockedUsers && game.blockedUsers.indexOf(String(tank.name || '').toLowerCase()) >= 0
+          if(render.chatBox && !blockedChat && (tank === gameData.me && render.typing || !gameData.me && game.spectate && tank.id === game.spectate[0] && document.activeElement === chat)) {
             render.scaleFade(tank.fadeTime, false)
             render.chatBox.draw(tank, cameraSize)
             continue
           }
-          let chatMessages = tank.chat, typing = tank.typingFade
+          let chatMessages = blockedChat ? [] : tank.chat, typing = blockedChat ? 0 : tank.typingFade
           tank.typingFade = util.average(tank.typingFade, tank.typing ? 1 : 0, 5)
           if(chatMessages[0] || typing > 0) {
             let first = true
@@ -1084,8 +1085,9 @@
       loop: function() {
         if(title.textContent !== title._textContent) {
           let s = title.textContent
-          if(!s.includes('Open-Scenexe')) {
-            s = 'Open-Scenexe'
+          const menuTitle = (window.SCENEXE_CONFIG && window.SCENEXE_CONFIG.app) ? 'Scenexe' : 'Open-Scenexe'
+          if(!s.includes(menuTitle)) {
+            s = menuTitle
           }
           title._textContent = title.textContent = s
         }

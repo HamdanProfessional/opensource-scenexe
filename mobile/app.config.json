@@ -1,0 +1,10 @@
+{
+  "appId": "com.openscenexe.app",
+  "appName": "Scenexe",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "server": "http://144.91.117.163:22440",
+  "secure": false,
+  "discord": "https://discord.gg/",
+  "github": "https://github.com/HamdanProfessional/opensource-scenexe"
+}

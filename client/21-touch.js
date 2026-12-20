@@ -80,7 +80,9 @@
       for(let i=e.changedTouches.length-1;i>=0;i--) {
         touch.move(e.changedTouches[i])
       }
-      e.preventDefault()
+      if(touch.leftId !== false || touch.rightId !== false) {
+        e.preventDefault()
+      }
     }, {
       passive: false
     })

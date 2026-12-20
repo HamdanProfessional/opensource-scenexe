@@ -643,12 +643,20 @@
         renderCtx.gameCanvas.scale(ir, ir);
         renderCtx.darknessCanvas.scale(ir, ir);
         renderCtx.hudCanvas.scale(ir, ir);
+        render.mobileUI = !!(window.SCENEXE_CONFIG && window.SCENEXE_CONFIG.app) && window.innerWidth <= 1100
         overlay1.style.width = overlay1.style.height = `${100 * r}%`;
         overlay1.style.transform = `scale(${ir})`;
-        overlay2.style.width = overlay2.style.height = `${100 * _r}%`;
-        overlay2.style.transform = `scale(${_ir})`;
-        modals.style.width = modals.style.height = `${100 * _r}%`;
-        modals.style.transform = `scale(${_ir})`;
+        if(render.mobileUI) {
+          overlay2.style.width = overlay2.style.height = '100%';
+          overlay2.style.transform = 'none';
+          modals.style.width = modals.style.height = '100%';
+          modals.style.transform = 'none';
+        } else {
+          overlay2.style.width = overlay2.style.height = `${100 * _r}%`;
+          overlay2.style.transform = `scale(${_ir})`;
+          modals.style.width = modals.style.height = `${100 * _r}%`;
+          modals.style.transform = `scale(${_ir})`;
+        }
         render.width *= (r * 4) / 3;
         render.height *= (r * 4) / 3;
         render.defaultTransform = renderCtx.gameCanvas.getTransform();

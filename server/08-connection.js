@@ -198,6 +198,32 @@ server.on("connection", (ws, request) => {
           console.log('create account error', e && e.stack || e)
           ws.sendPacket('flag', ['login', 0, 'Server error, try again'])
         })
+      } else if(type === 'deleteAccount') {
+        if(!ws.account) {
+          ws.sendPacket('flag', ['deleteAccount', false, 'Log in first'])
+          return
+        }
+        const deleting = ws.account, deletingName = deleting.account.username
+        const password = typeof data[1] === 'string' ? data[1] : ''
+        checkPassword(deleting.account, password).then(function(result) {
+          if(!result.ok) {
+            ws.sendPacket('flag', ['deleteAccount', false, 'Wrong password'])
+            return
+          }
+          if(!Accounts.remove(deletingName)) {
+            ws.sendPacket('flag', ['deleteAccount', false, 'Account not found'])
+            return
+          }
+          ws.account = false
+          ws.accountName = false
+          ws.accountNameParsed = false
+          ws.data.admin = false
+          discordBot.send('gameLogs', `Account deleted: ${discordBot.clean(deletingName, 50)}`)
+          ws.sendPacket('flag', ['deleteAccount', true])
+        }).catch(function(e) {
+          console.log('delete account error', e && e.stack || e)
+          ws.sendPacket('flag', ['deleteAccount', false, 'Server error, try again'])
+        })
       } else if(type === 'joinGame') {
         let dim = data[1][1]
         let joinMode = data[1][2] === 'arras' ? 'arras' : ''

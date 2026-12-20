@@ -51,8 +51,8 @@
       <button id="b2" class="menuBtn menuBtnSecondary" onclick="window.clicked2&&window.clicked2(event)">Log in</button>
       <button id="b1" class="menuBtn menuBtnPrimary radiantBackground" onclick="window.clicked&&window.clicked(event)">Create Account</button>
     </div>
-    <button id="discordButton" class="menuBtn" data-url="https://discord.gg/" onclick="window.open(this.dataset.url, '_blank', 'noopener')">Join Discord</button>
-    <button id="githubButton" class="menuBtn" data-url="https://github.com/HamdanProfessional/opensource-scenexe" onclick="window.open(this.dataset.url, '_blank', 'noopener')">View on GitHub</button>
+    <button id="discordButton" class="menuBtn" data-url="https://discord.gg/" onclick="window.openExternalLink(this.dataset.url)">Join Discord</button>
+    <button id="githubButton" class="menuBtn" data-url="https://github.com/HamdanProfessional/opensource-scenexe" onclick="window.openExternalLink(this.dataset.url)">View on GitHub</button>
     <div id="title" class="radiantColor">Open-Scenexe</div>
     <div id="menuVersion"></div>
     <div id="changelog" class="light" style="visibility:hidden"></div>
@@ -79,6 +79,9 @@
       </div>
     </div>
     <div id="respawnText" class="light"></div>
+    <div id="legalLinks">
+      <a data-legal="privacy">Privacy Policy</a><span>·</span><a data-legal="terms">Terms of Service</a><span>·</span><a data-legal="delete">Delete Account</a>
+    </div>
   </div>
 </div>
 <div id="respawnPanel" style="top:-100%">
@@ -127,6 +130,9 @@
       <div style="line-height: 140%;">Use the WASD keys or the arrow keys to move, and use the mouse to aim.</div>
       <div style="line-height: 140%;">Click to shoot.</div>
       <div style="line-height: 140%;">Press ENTER to chat.</div>
+      <div style="line-height: 140%;">On a phone, drag the left side to move and the right side to aim and shoot.</div>
+      <div style="line-height: 140%;">Use the menu button for chat, settings and the ability button for your active ability.</div>
+      <div style="line-height: 140%;">Use /report &lt;player&gt; &lt;reason&gt; to report someone, and /block &lt;player&gt; to hide their chat.</div>
       <hr>
       <div style="line-height: 140%;" class="radiantColor">Polygons</div>
       <div style="line-height: 140%;">Polygons are passive entities you can kill to gain score.</div>

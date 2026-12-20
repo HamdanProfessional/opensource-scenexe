@@ -100,6 +100,15 @@ Never share your `.env` file or put your token on GitHub. Without a token the bo
 
 Staff are set in `command-data.txt`, which the server creates. Give an account a role from the in-game commands or the Discord `/game role` command. Roles are `player`, `mod`, `admin` and `owner`.
 
+## Android app
+
+The `mobile/` folder builds a Play Store-ready Android app. It bundles the game client and connects to a game server for matches and accounts.
+
+- Build instructions, signing and store checklist: [`mobile/BUILD.md`](mobile/BUILD.md)
+- Store text and data safety answers: [`mobile/store/listing.md`](mobile/store/listing.md)
+- The app uses the server set in `mobile/app.config.json`. Deploy the current `server/` code so `/changelog`, `/account`, `/tankcode`, `/privacy-policy`, `/terms-of-service` and `/delete-account` are available with CORS.
+- For a public release, put the game server behind HTTPS/WSS. The default community server uses plain HTTP/WS.
+
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome. The code is plain JavaScript:
