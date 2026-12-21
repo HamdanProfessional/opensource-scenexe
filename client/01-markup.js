@@ -51,7 +51,7 @@
       <button id="b2" class="menuBtn menuBtnSecondary" onclick="window.clicked2&&window.clicked2(event)">Log in</button>
       <button id="b1" class="menuBtn menuBtnPrimary radiantBackground" onclick="window.clicked&&window.clicked(event)">Create Account</button>
     </div>
-    <button id="discordButton" class="menuBtn" data-url="https://discord.gg/" onclick="window.openExternalLink(this.dataset.url)">Join Discord</button>
+    <button id="discordButton" class="menuBtn" data-url="https://discord.gg/SBfnkNBdvf" onclick="window.openExternalLink(this.dataset.url)">Join Discord</button>
     <button id="githubButton" class="menuBtn" data-url="https://github.com/HamdanProfessional/opensource-scenexe" onclick="window.openExternalLink(this.dataset.url)">View on GitHub</button>
     <div id="title" class="radiantColor">Open-Scenexe</div>
     <div id="menuVersion"></div>
