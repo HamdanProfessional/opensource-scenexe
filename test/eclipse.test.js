@@ -49,7 +49,7 @@ test('a thorn tank can upgrade into eclipse in game', async () => {
     assert.strictEqual(tank.movementSpeed, 1.05)
     assert.strictEqual(tank.bodyDamage, 2)
     assert.strictEqual(tank.bodyCameraSize, 1.08)
-    assert.strictEqual(tank.bodyData.visualElements.length, 20)
+    assert.strictEqual(tank.bodyData.visualElements.length, 22)
   } finally {
     game.restoreLog()
   }
