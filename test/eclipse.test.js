@@ -16,10 +16,11 @@ test('eclipse is a thorn upgrade body with a golden triangle visual', () => {
   assert.strictEqual(body.bodyDamage, 2)
   assert.strictEqual(body.cameraSizeMultiplier, 1.08)
   const visuals = body.visualElements
-  const plates = visuals.filter(e => e.paths && e.renderUnderBarrels)
+  const plates = visuals.filter(e => e.paths)
   const triangles = visuals.filter(e => e.sides === 3)
-  assert.ok(plates.length >= 6, 'eclipse is missing its grey back plates')
-  assert.ok(triangles.length >= 8, 'eclipse is missing its layered triangles')
+  assert.strictEqual(plates.length, 0, 'weapon parts must not be part of the body')
+  assert.strictEqual(visuals.length, 13)
+  assert.ok(triangles.length === 13, 'eclipse is missing its layered triangles')
   assert.ok(triangles.some(e => e.noStroke && e.color && e.color.r > 200 && e.color.b < 100), 'gold layer missing')
   assert.ok(triangles.some(e => e.color && e.color.r > 150 && e.color.g < 120 && e.color.b < 120), 'red core missing')
 })
@@ -49,7 +50,7 @@ test('a thorn tank can upgrade into eclipse in game', async () => {
     assert.strictEqual(tank.movementSpeed, 1.05)
     assert.strictEqual(tank.bodyDamage, 2)
     assert.strictEqual(tank.bodyCameraSize, 1.08)
-    assert.strictEqual(tank.bodyData.visualElements.length, 22)
+    assert.strictEqual(tank.bodyData.visualElements.length, 13)
   } finally {
     game.restoreLog()
   }

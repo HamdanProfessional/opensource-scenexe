@@ -21,6 +21,7 @@ _(bodyUpgradeMap, {
   'smasher': {"level":15,"upgrades":["armory","fortress","spike"]},
   'spike': {"level":30,"upgrades":["brigade","castle","forge","thorn"]},
   'stronghold': {"level":30,"upgrades":["castle","palace"]},
+  'eclipse': {"level":60,"upgrades":["synapse"]},
   'thorn': {"level":45,"upgrades":["bastion","battalion","eclipse","foundry","fountain","saw"]},
   'triplet': {"level":45,"upgrades":["battalion","quadruplet"]},
   'turret': {"level":30,"upgrades":["artillery","brigade","castle","triplet"]},
